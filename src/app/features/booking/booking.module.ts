@@ -7,15 +7,13 @@ import { BookingFormComponent } from './booking-form/booking-form.component';
 import { BookingSummaryComponent } from './booking-summary/booking-summary.component';
 
 @NgModule({
-  declarations: [
-    BookingFormComponent,
-    BookingSummaryComponent
-  ],
   imports: [
     CommonModule,
     ReactiveFormsModule,
     NgbModule,
-    BookingRoutingModule
+    BookingRoutingModule,
+    BookingFormComponent,
+    BookingSummaryComponent
   ]
 })
 export class BookingModule { }

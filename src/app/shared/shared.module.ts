@@ -10,17 +10,15 @@ import { LoadingSpinnerComponent } from './components/loading-spinner/loading-sp
 import { ModalComponent } from './components/modal/modal.component';
 
 @NgModule({
-  declarations: [
+  imports: [
+    CommonModule,
+    RouterModule,
+    NgbModule,
     NavbarComponent,
     FooterComponent,
     EventCardComponent,
     LoadingSpinnerComponent,
     ModalComponent
-  ],
-  imports: [
-    CommonModule,
-    RouterModule,
-    NgbModule
   ],
   exports: [
     NavbarComponent,

@@ -8,6 +8,8 @@ export interface Event {
   price: number;
   capacity: number;
   availableSeats: number;
+  totalTickets: number;
+  availableTickets: number;
   imageUrl?: string;
   status: EventStatus;
 }

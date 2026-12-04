@@ -7,15 +7,13 @@ import { PaymentFormComponent } from './payment-form/payment-form.component';
 import { PaymentConfirmationComponent } from './payment-confirmation/payment-confirmation.component';
 
 @NgModule({
-  declarations: [
-    PaymentFormComponent,
-    PaymentConfirmationComponent
-  ],
   imports: [
     CommonModule,
     ReactiveFormsModule,
     NgbModule,
-    PaymentRoutingModule
+    PaymentRoutingModule,
+    PaymentFormComponent,
+    PaymentConfirmationComponent
   ]
 })
 export class PaymentModule { }

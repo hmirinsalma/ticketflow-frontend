@@ -9,15 +9,13 @@ import { EventListComponent } from './event-list/event-list.component';
 import { EventDetailComponent } from './event-detail/event-detail.component';
 
 @NgModule({
-  declarations: [
-    EventListComponent,
-    EventDetailComponent
-  ],
   imports: [
     CommonModule,
     ReactiveFormsModule,
     EventsRoutingModule,
-    SharedModule
+    SharedModule,
+    EventListComponent,
+    EventDetailComponent
   ]
 })
 export class EventsModule { }

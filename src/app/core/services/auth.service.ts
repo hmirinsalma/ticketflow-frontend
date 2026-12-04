@@ -10,6 +10,7 @@ import { User, LoginRequest, RegisterRequest, AuthResponse } from '../models/use
 export class AuthService {
   private currentUserSubject: BehaviorSubject<User | null>;
   public currentUser: Observable<User | null>;
+  public currentUser$: Observable<User | null>;
   private readonly TOKEN_KEY = 'ticketflow_token';
   private readonly USER_KEY = 'ticketflow_user';
 
@@ -19,10 +20,15 @@ export class AuthService {
       storedUser ? JSON.parse(storedUser) : null
     );
     this.currentUser = this.currentUserSubject.asObservable();
+    this.currentUser$ = this.currentUser;
   }
 
   public get currentUserValue(): User | null {
     return this.currentUserSubject.value;
+  }
+
+  public getCurrentUser(): User | null {
+    return this.currentUserValue;
   }
 
   login(credentials: LoginRequest): Observable<AuthResponse> {
