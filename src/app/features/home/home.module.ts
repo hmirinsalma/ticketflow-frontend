@@ -1,10 +1,13 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-
 import { HomeRoutingModule } from './home-routing.module';
+import { HomePage } from './home-page/home-page';
 
 @NgModule({
-  declarations: [],
-  imports: [CommonModule, HomeRoutingModule],
+  imports: [
+    CommonModule, 
+    HomeRoutingModule,
+    HomePage
+  ],
 })
 export class HomeModule {}
