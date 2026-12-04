@@ -1,0 +1,100 @@
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <h4 class="mb-0">
+            <i class="bi bi-credit-card"></i> Paiement sécurisé
+          </h4>
+        </div>
+        <div class="card-body">
+          <div class="alert alert-danger" *ngIf="error">
+            <i class="bi bi-exclamation-triangle"></i> {{ error }}
+          </div>
+
+          <div class="card bg-light mb-4" *ngIf="booking">
+            <div class="card-body">
+              <h5>Récapitulatif</h5>
+              <div class="d-flex justify-content-between">
+                <span>Réservation #{{ booking.id }}</span>
+                <strong>{{ booking.numberOfTickets }} ticket(s)</strong>
+              </div>
+              <hr>
+              <div class="d-flex justify-content-between">
+                <h5>Total à payer:</h5>
+                <h5 class="text-primary">{{ booking.totalAmount }} MAD</h5>
+              </div>
+            </div>
+          </div>
+
+          <form [formGroup]="paymentForm" (ngSubmit)="onSubmit()">
+            <div class="mb-4">
+              <label class="form-label">Mode de paiement <span class="text-danger">*</span></label>
+              <select class="form-select" formControlName="paymentMethod">
+                <option *ngFor="let method of paymentMethods" [value]="method.value">
+                  {{ method.label }}
+                </option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label for="cardNumber" class="form-label">Numéro de carte <span class="text-danger">*</span></label>
+              <input type="text" id="cardNumber" class="form-control"
+                formControlName="cardNumber"
+                (input)="formatCardNumber($event)"
+                placeholder="1234 5678 9012 3456" maxlength="16">
+              <small class="text-danger" *ngIf="paymentForm.get('cardNumber')?.invalid && paymentForm.get('cardNumber')?.touched">
+                Numéro de carte invalide (16 chiffres)
+              </small>
+            </div>
+
+            <div class="mb-3">
+              <label for="cardHolderName" class="form-label">Nom du titulaire <span class="text-danger">*</span></label>
+              <input type="text" id="cardHolderName" class="form-control"
+                formControlName="cardHolderName" placeholder="JEAN DUPONT">
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="expiryDate" class="form-label">Date d'expiration <span class="text-danger">*</span></label>
+                <input type="text" id="expiryDate" class="form-control"
+                  formControlName="expiryDate"
+                  (input)="formatExpiryDate($event)"
+                  placeholder="MM/YY" maxlength="5">
+                <small class="text-danger" *ngIf="paymentForm.get('expiryDate')?.invalid && paymentForm.get('expiryDate')?.touched">
+                  Format: MM/YY
+                </small>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="cvv" class="form-label">CVV <span class="text-danger">*</span></label>
+                <input type="text" id="cvv" class="form-control"
+                  formControlName="cvv" placeholder="123" maxlength="4">
+                <small class="text-danger" *ngIf="paymentForm.get('cvv')?.invalid && paymentForm.get('cvv')?.touched">
+                  CVV invalide (3-4 chiffres)
+                </small>
+              </div>
+            </div>
+
+            <div class="alert alert-info">
+              <i class="bi bi-shield-check"></i>
+              Vos informations de paiement sont sécurisées et cryptées.
+            </div>
+
+            <div class="d-grid">
+              <button type="submit" class="btn btn-success btn-lg"
+                [disabled]="paymentForm.invalid || loading">
+                <span *ngIf="loading">
+                  <span class="spinner-border spinner-border-sm me-2"></span>
+                  Traitement...
+                </span>
+                <span *ngIf="!loading">
+                  <i class="bi bi-lock"></i> Payer {{ booking?.totalAmount }} MAD
+                </span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
