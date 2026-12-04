@@ -1,9 +1,12 @@
 import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PaymentService, Payment } from '../services/payment.service';
 
 @Component({
   selector: 'app-payment-confirmation',
+  standalone: true,
+  imports: [CommonModule],
   templateUrl: './payment-confirmation.component.html',
   styleUrls: ['./payment-confirmation.component.scss']
 })

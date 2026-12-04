@@ -1,12 +1,15 @@
 import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { PaymentService, CreatePaymentRequest } from '../services/payment.service';
 import { BookingService } from '../../booking/services/booking.service';
 import { Booking } from '../../../core/models/booking.model';
 
 @Component({
   selector: 'app-payment-form',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './payment-form.component.html',
   styleUrls: ['./payment-form.component.scss']
 })

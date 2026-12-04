@@ -1,11 +1,14 @@
 import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { BookingService, CreateBookingRequest } from '../services/booking.service';
 import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'app-booking-form',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './booking-form.component.html',
   styleUrls: ['./booking-form.component.scss']
 })

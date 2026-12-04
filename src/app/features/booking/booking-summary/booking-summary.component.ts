@@ -1,10 +1,13 @@
 import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BookingService } from '../services/booking.service';
 import { Booking } from '../../../core/models/booking.model';
 
 @Component({
   selector: 'app-booking-summary',
+  standalone: true,
+  imports: [CommonModule],
   templateUrl: './booking-summary.component.html',
   styleUrls: ['./booking-summary.component.scss']
 })

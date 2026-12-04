@@ -1,11 +1,16 @@
 import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
 import { EventService, EventFilter } from '../services/event.service';
 import { Event } from '../../../core/models/event.model';
+import { EventCardComponent } from '../../../shared/components/event-card/event-card.component';
+import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 
 @Component({
   selector: 'app-event-list',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule, EventCardComponent, LoadingSpinnerComponent],
   templateUrl: './event-list.component.html',
   styleUrls: ['./event-list.component.scss']
 })
