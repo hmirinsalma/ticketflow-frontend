@@ -1,0 +1,92 @@
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { PaymentService, CreatePaymentRequest } from '../services/payment.service';
+import { BookingService } from '../../booking/services/booking.service';
+import { Booking } from '../../../core/models/booking.model';
+
+@Component({
+  selector: 'app-payment-form',
+  templateUrl: './payment-form.component.html',
+  styleUrls: ['./payment-form.component.scss']
+})
+export class PaymentFormComponent implements OnInit {
+  paymentForm: FormGroup;
+  booking: Booking | null = null;
+  bookingId!: number;
+  loading = false;
+  error: string | null = null;
+  paymentMethods = [
+    { value: 'CREDIT_CARD', label: 'Carte bancaire' },
+    { value: 'DEBIT_CARD', label: 'Carte de débit' }
+  ];
+
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private fb: FormBuilder,
+    private paymentService: PaymentService,
+    private bookingService: BookingService
+  ) {
+    this.paymentForm = this.fb.group({
+      paymentMethod: ['CREDIT_CARD', Validators.required],
+      cardNumber: ['', [Validators.required, Validators.pattern(/^\d{16}$/)]],
+      cardHolderName: ['', Validators.required],
+      expiryDate: ['', [Validators.required, Validators.pattern(/^(0[1-9]|1[0-2])\/\d{2}$/)]],
+      cvv: ['', [Validators.required, Validators.pattern(/^\d{3,4}$/)]]
+    });
+  }
+
+  ngOnInit(): void {
+    this.bookingId = +this.route.snapshot.params['bookingId'];
+    this.loadBooking();
+  }
+
+  loadBooking(): void {
+    this.bookingService.getBookingById(this.bookingId).subscribe({
+      next: (booking) => { this.booking = booking; },
+      error: (err) => { this.error = 'Réservation introuvable'; console.error(err); }
+    });
+  }
+
+  onSubmit(): void {
+    if (this.paymentForm.invalid || !this.booking) return;
+
+    this.loading = true;
+    this.error = null;
+
+    const request: CreatePaymentRequest = {
+      bookingId: this.bookingId,
+      amount: this.booking.totalAmount,
+      paymentMethod: this.paymentForm.value.paymentMethod,
+      cardNumber: this.paymentForm.value.cardNumber,
+      cardHolderName: this.paymentForm.value.cardHolderName,
+      expiryDate: this.paymentForm.value.expiryDate,
+      cvv: this.paymentForm.value.cvv
+    };
+
+    this.paymentService.createPayment(request).subscribe({
+      next: (payment) => {
+        this.loading = false;
+        this.router.navigate(['/payment/confirmation', payment.id]);
+      },
+      error: (err) => {
+        this.error = 'Erreur lors du paiement. Veuillez réessayer.';
+        this.loading = false;
+        console.error(err);
+      }
+    });
+  }
+
+  formatCardNumber(event: any): void {
+    let value = event.target.value.replace(/\s/g, '');
+    if (value.length > 16) value = value.slice(0, 16);
+    this.paymentForm.patchValue({ cardNumber: value });
+  }
+
+  formatExpiryDate(event: any): void {
+    let value = event.target.value.replace(/\D/g, '');
+    if (value.length >= 2) value = value.slice(0, 2) + '/' + value.slice(2, 4);
+    this.paymentForm.patchValue({ expiryDate: value });
+  }
+}

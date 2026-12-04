@@ -1,0 +1,77 @@
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <button class="btn btn-outline-secondary mb-3" (click)="goBack()">
+        <i class="bi bi-arrow-left"></i> Retour
+      </button>
+
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <h4 class="mb-0">
+            <i class="bi bi-ticket-perforated"></i> Réservation de tickets
+          </h4>
+        </div>
+        <div class="card-body">
+          <div class="alert alert-danger" *ngIf="error">
+            <i class="bi bi-exclamation-triangle"></i> {{ error }}
+          </div>
+
+          <form [formGroup]="bookingForm" (ngSubmit)="onSubmit()">
+            <div class="mb-4">
+              <h5>Détails de l'événement</h5>
+              <p class="text-muted">Prix unitaire: <strong>{{ eventPrice }} MAD</strong></p>
+            </div>
+
+            <div class="mb-4">
+              <label for="numberOfTickets" class="form-label">
+                Nombre de tickets <span class="text-danger">*</span>
+              </label>
+              <input
+                type="number"
+                id="numberOfTickets"
+                class="form-control form-control-lg"
+                formControlName="numberOfTickets"
+                [max]="maxTickets"
+                min="1">
+              <small class="text-muted">Maximum {{ maxTickets }} tickets par réservation</small>
+            </div>
+
+            <div class="card bg-light mb-4">
+              <div class="card-body">
+                <h5>Récapitulatif</h5>
+                <div class="d-flex justify-content-between mb-2">
+                  <span>Nombre de tickets:</span>
+                  <strong>{{ bookingForm.value.numberOfTickets }}</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                  <span>Prix unitaire:</span>
+                  <strong>{{ eventPrice }} MAD</strong>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between">
+                  <h5>Total:</h5>
+                  <h5 class="text-primary">{{ totalAmount }} MAD</h5>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-grid">
+              <button
+                type="submit"
+                class="btn btn-primary btn-lg"
+                [disabled]="bookingForm.invalid || loading">
+                <span *ngIf="loading">
+                  <span class="spinner-border spinner-border-sm me-2"></span>
+                  Traitement...
+                </span>
+                <span *ngIf="!loading">
+                  <i class="bi bi-credit-card"></i> Procéder au paiement
+                </span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
