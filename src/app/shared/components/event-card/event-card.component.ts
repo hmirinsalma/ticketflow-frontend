@@ -1,0 +1,28 @@
+import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Event } from '../../../core/models/event.model';
+
+@Component({
+  selector: 'app-event-card',
+  templateUrl: './event-card.component.html',
+  styleUrls: ['./event-card.component.scss']
+})
+export class EventCardComponent {
+  @Input() event!: Event;
+  @Output() viewDetails = new EventEmitter<number>();
+
+  onViewDetails(): void {
+    this.viewDetails.emit(this.event.id);
+  }
+
+  get availabilityClass(): string {
+    if (this.event.availableTickets === 0) return 'text-danger';
+    if (this.event.availableTickets < 10) return 'text-warning';
+    return 'text-success';
+  }
+
+  get availabilityText(): string {
+    if (this.event.availableTickets === 0) return 'Complet';
+    if (this.event.availableTickets < 10) return `${this.event.availableTickets} places restantes`;
+    return `${this.event.availableTickets} places disponibles`;
+  }
+}

@@ -1,0 +1,74 @@
+<div class="container mt-4">
+  <!-- LOADING -->
+  <app-loading-spinner *ngIf="loading"></app-loading-spinner>
+
+  <!-- ERROR -->
+  <div class="alert alert-danger" *ngIf="error">
+    <i class="bi bi-exclamation-triangle"></i> {{ error }}
+    <button class="btn btn-primary ms-3" (click)="goBack()">Retour aux événements</button>
+  </div>
+
+  <!-- EVENT DETAIL -->
+  <div *ngIf="event && !loading && !error">
+    <button class="btn btn-outline-secondary mb-3" (click)="goBack()">
+      <i class="bi bi-arrow-left"></i> Retour
+    </button>
+
+    <div class="row">
+      <div class="col-md-8">
+        <img [src]="event.imageUrl || 'assets/default-event.jpg'"
+             class="img-fluid rounded mb-4"
+             [alt]="event.title">
+
+        <h1 class="mb-3">{{ event.title }}</h1>
+
+        <div class="d-flex flex-wrap gap-3 mb-4">
+          <span class="badge bg-primary fs-6">{{ event.category }}</span>
+          <span class="text-muted">
+            <i class="bi bi-calendar"></i> {{ event.date | date:'dd/MM/yyyy HH:mm' }}
+          </span>
+          <span class="text-muted">
+            <i class="bi bi-geo-alt"></i> {{ event.location }}
+          </span>
+        </div>
+
+        <h4>Description</h4>
+        <p class="text-justify">{{ event.description }}</p>
+      </div>
+
+      <div class="col-md-4">
+        <div class="card sticky-top" style="top: 20px;">
+          <div class="card-body">
+            <h3 class="text-primary mb-4">{{ event.price }} MAD</h3>
+
+            <div class="mb-4">
+              <p class="mb-2"><strong>Places disponibles:</strong></p>
+              <div class="progress" style="height: 25px;">
+                <div class="progress-bar"
+                     [style.width.%]="(event.availableTickets / event.totalTickets) * 100"
+                     [ngClass]="{
+                       'bg-success': event.availableTickets > 50,
+                       'bg-warning': event.availableTickets <= 50 && event.availableTickets > 10,
+                       'bg-danger': event.availableTickets <= 10
+                     }">
+                  {{ event.availableTickets }} / {{ event.totalTickets }}
+                </div>
+              </div>
+            </div>
+
+            <button class="btn btn-primary btn-lg w-100"
+                    (click)="onBookNow()"
+                    [disabled]="event.availableTickets === 0">
+              <i class="bi bi-ticket-perforated"></i>
+              {{ event.availableTickets === 0 ? 'Complet' : 'Réserver maintenant' }}
+            </button>
+
+            <p class="text-muted text-center mt-3 small" *ngIf="!isAuthenticated">
+              <i class="bi bi-info-circle"></i> Connexion requise pour réserver
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

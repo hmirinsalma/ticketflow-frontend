@@ -1,0 +1,96 @@
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-calendar-event"></i> Événements</h2>
+    <button class="btn btn-outline-primary" (click)="showFilters = !showFilters">
+      <i class="bi bi-funnel"></i> Filtres
+    </button>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="card mb-4" *ngIf="showFilters">
+    <div class="card-body">
+      <form [formGroup]="filterForm" (ngSubmit)="onFilterChange()">
+        <div class="row g-3">
+          <div class="col-md-3">
+            <label class="form-label">Catégorie</label>
+            <select class="form-select" formControlName="category">
+              <option value="">Toutes</option>
+              <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+            </select>
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label">Localisation</label>
+            <input type="text" class="form-control" formControlName="location" placeholder="Ville...">
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label">Date de début</label>
+            <input type="date" class="form-control" formControlName="startDate">
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label">Date de fin</label>
+            <input type="date" class="form-control" formControlName="endDate">
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label">Prix min (MAD)</label>
+            <input type="number" class="form-control" formControlName="minPrice" placeholder="0">
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label">Prix max (MAD)</label>
+            <input type="number" class="form-control" formControlName="maxPrice" placeholder="1000">
+          </div>
+
+          <div class="col-md-6 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary me-2">
+              <i class="bi bi-search"></i> Rechercher
+            </button>
+            <button type="button" class="btn btn-outline-secondary" (click)="resetFilters()">
+              <i class="bi bi-x-circle"></i> Réinitialiser
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <app-loading-spinner *ngIf="loading" message="Chargement des événements..."></app-loading-spinner>
+
+  <!-- ERROR -->
+  <div class="alert alert-danger" *ngIf="error">
+    <i class="bi bi-exclamation-triangle"></i> {{ error }}
+  </div>
+
+  <!-- EVENTS GRID -->
+  <div class="row g-4" *ngIf="!loading && !error">
+    <div class="col-md-4" *ngFor="let event of events">
+      <app-event-card [event]="event" (viewDetails)="onViewDetails($event)"></app-event-card>
+    </div>
+  </div>
+
+  <!-- EMPTY STATE -->
+  <div class="text-center py-5" *ngIf="!loading && !error && events.length === 0">
+    <i class="bi bi-calendar-x display-1 text-muted"></i>
+    <p class="lead text-muted mt-3">Aucun événement trouvé</p>
+  </div>
+
+  <!-- PAGINATION -->
+  <nav *ngIf="totalPages > 1" class="mt-5">
+    <ul class="pagination justify-content-center">
+      <li class="page-item" [class.disabled]="currentPage === 0">
+        <button class="page-link" (click)="onPageChange(currentPage - 1)">Précédent</button>
+      </li>
+      <li class="page-item" *ngFor="let page of pages"
+          [class.active]="page === currentPage">
+        <button class="page-link" (click)="onPageChange(page)">{{ page + 1 }}</button>
+      </li>
+      <li class="page-item" [class.disabled]="currentPage === totalPages - 1">
+        <button class="page-link" (click)="onPageChange(currentPage + 1)">Suivant</button>
+      </li>
+    </ul>
+  </nav>
+</div>

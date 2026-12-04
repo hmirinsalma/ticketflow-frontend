@@ -1,0 +1,17 @@
+.navbar-brand {
+  font-weight: bold;
+  font-size: 1.5rem;
+
+  i {
+    margin-right: 0.5rem;
+  }
+}
+
+.nav-link {
+  font-weight: 500;
+  transition: color 0.3s ease;
+
+  &:hover {
+    color: rgba(255, 255, 255, 0.8) !important;
+  }
+}

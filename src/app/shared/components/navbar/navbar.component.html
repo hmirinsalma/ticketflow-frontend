@@ -1,0 +1,46 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+  <div class="container">
+    <a class="navbar-brand" routerLink="/">
+      <i class="bi bi-ticket-perforated"></i> TicketFlow
+    </a>
+
+    <button class="navbar-toggler" type="button"
+            (click)="isMenuCollapsed = !isMenuCollapsed"
+            [attr.aria-expanded]="!isMenuCollapsed">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse"
+         [class.show]="!isMenuCollapsed"
+         id="navbarNav">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/" routerLinkActive="active"
+             [routerLinkActiveOptions]="{exact: true}">Accueil</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/events" routerLinkActive="active">Événements</a>
+        </li>
+
+        <ng-container *ngIf="currentUser; else loginLinks">
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/profile" routerLinkActive="active">
+              <i class="bi bi-person-circle"></i> Profil
+            </a>
+          </li>
+          <li class="nav-item">
+            <button class="btn btn-outline-light btn-sm ms-2" (click)="logout()">
+              Déconnexion
+            </button>
+          </li>
+        </ng-container>
+
+        <ng-template #loginLinks>
+          <li class="nav-item">
+            <a class="btn btn-outline-light btn-sm ms-2" routerLink="/login">Connexion</a>
+          </li>
+        </ng-template>
+      </ul>
+    </div>
+  </div>
+</nav>
