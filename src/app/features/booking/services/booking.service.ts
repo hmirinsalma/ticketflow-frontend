@@ -5,10 +5,9 @@ import { environment } from '../../../../environments/environment';
 import { Booking } from '../../../core/models/booking.model';
 
 export interface CreateBookingRequest {
-  eventId: number;
   customerId: number;
-  numberOfTickets: number;
-  totalAmount: number;
+  eventId: number;
+  quantity: number;
 }
 
 @Injectable({

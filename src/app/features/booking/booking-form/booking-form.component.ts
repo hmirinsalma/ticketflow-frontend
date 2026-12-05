@@ -57,10 +57,9 @@ export class BookingFormComponent implements OnInit {
     }
 
     const request: CreateBookingRequest = {
-      eventId: this.eventId,
       customerId: currentUser.id,
-      numberOfTickets: this.bookingForm.value.numberOfTickets,
-      totalAmount: this.totalAmount
+      eventId: this.eventId,
+      quantity: this.bookingForm.value.numberOfTickets
     };
 
     this.bookingService.createBooking(request).subscribe({
