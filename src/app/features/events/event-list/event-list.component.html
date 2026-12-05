@@ -14,14 +14,14 @@
           <div class="col-md-3">
             <label class="form-label">Catégorie</label>
             <select class="form-select" formControlName="category">
-              <option value="">Toutes</option>
+              <option [ngValue]="null">Toutes</option>
               <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
             </select>
           </div>
 
           <div class="col-md-3">
             <label class="form-label">Localisation</label>
-            <input type="text" class="form-control" formControlName="location" placeholder="Ville...">
+            <input type="text" class="form-control" formControlName="location" placeholder="Ville..." [value]="filterForm.get('location')?.value || ''">
           </div>
 
           <div class="col-md-3">
@@ -36,12 +36,12 @@
 
           <div class="col-md-3">
             <label class="form-label">Prix min (MAD)</label>
-            <input type="number" class="form-control" formControlName="minPrice" placeholder="0">
+            <input type="number" class="form-control" formControlName="minPrice" placeholder="0" [value]="filterForm.get('minPrice')?.value || ''">
           </div>
 
           <div class="col-md-3">
             <label class="form-label">Prix max (MAD)</label>
-            <input type="number" class="form-control" formControlName="maxPrice" placeholder="1000">
+            <input type="number" class="form-control" formControlName="maxPrice" placeholder="1000" [value]="filterForm.get('maxPrice')?.value || ''">
           </div>
 
           <div class="col-md-6 d-flex align-items-end">

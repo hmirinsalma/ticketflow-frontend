@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BookingService } from '../services/booking.service';
@@ -19,7 +19,8 @@ export class BookingSummaryComponent implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private bookingService: BookingService
+    private bookingService: BookingService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -30,14 +31,17 @@ export class BookingSummaryComponent implements OnInit {
   loadBooking(id: number): void {
     this.loading = true;
     this.error = null;
+    this.cdr.detectChanges();
     this.bookingService.getBookingById(id).subscribe({
       next: (booking) => {
         this.booking = booking;
         this.loading = false;
+        this.cdr.detectChanges();
       },
       error: (err) => {
         this.error = 'Réservation introuvable';
         this.loading = false;
+        this.cdr.detectChanges();
         console.error(err);
       }
     });

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -29,7 +29,8 @@ export class PaymentFormComponent implements OnInit {
     private router: Router,
     private fb: FormBuilder,
     private paymentService: PaymentService,
-    private bookingService: BookingService
+    private bookingService: BookingService,
+    private cdr: ChangeDetectorRef
   ) {
     this.paymentForm = this.fb.group({
       paymentMethod: ['CREDIT_CARD', Validators.required],
@@ -47,8 +48,15 @@ export class PaymentFormComponent implements OnInit {
 
   loadBooking(): void {
     this.bookingService.getBookingById(this.bookingId).subscribe({
-      next: (booking) => { this.booking = booking; },
-      error: (err) => { this.error = 'Réservation introuvable'; console.error(err); }
+      next: (booking) => { 
+        this.booking = booking; 
+        this.cdr.detectChanges();
+      },
+      error: (err) => { 
+        this.error = 'Réservation introuvable'; 
+        console.error(err);
+        this.cdr.detectChanges();
+      }
     });
   }
 
@@ -71,11 +79,13 @@ export class PaymentFormComponent implements OnInit {
     this.paymentService.createPayment(request).subscribe({
       next: (payment) => {
         this.loading = false;
+        this.cdr.detectChanges();
         this.router.navigate(['/payment/confirmation', payment.id]);
       },
       error: (err) => {
         this.error = 'Erreur lors du paiement. Veuillez réessayer.';
         this.loading = false;
+        this.cdr.detectChanges();
         console.error(err);
       }
     });

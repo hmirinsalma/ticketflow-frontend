@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
@@ -32,15 +32,16 @@ export class EventListComponent implements OnInit {
   constructor(
     private eventService: EventService,
     private router: Router,
-    private fb: FormBuilder
+    private fb: FormBuilder,
+    private cdr: ChangeDetectorRef
   ) {
     this.filterForm = this.fb.group({
-      category: [''],
-      location: [''],
-      startDate: [''],
-      endDate: [''],
-      minPrice: [''],
-      maxPrice: ['']
+      category: [null],
+      location: [null],
+      startDate: [null],
+      endDate: [null],
+      minPrice: [null],
+      maxPrice: [null]
     });
   }
 
@@ -52,19 +53,36 @@ export class EventListComponent implements OnInit {
     this.loading = true;
     this.error = null;
 
-    const filter: EventFilter = this.filterForm.value;
+    // Nettoyer le filtre - convertir les strings vides en null
+    const rawFilter = this.filterForm.value;
+    const cleanFilter: EventFilter = {
+      category: (rawFilter.category && rawFilter.category.trim() !== '') ? rawFilter.category : null,
+      location: (rawFilter.location && rawFilter.location.trim() !== '') ? rawFilter.location : null,
+      startDate: (rawFilter.startDate && rawFilter.startDate.trim() !== '') ? rawFilter.startDate : null,
+      endDate: (rawFilter.endDate && rawFilter.endDate.trim() !== '') ? rawFilter.endDate : null,
+      minPrice: (rawFilter.minPrice !== null && rawFilter.minPrice !== undefined && rawFilter.minPrice !== '') ? rawFilter.minPrice : null,
+      maxPrice: (rawFilter.maxPrice !== null && rawFilter.maxPrice !== undefined && rawFilter.maxPrice !== '') ? rawFilter.maxPrice : null
+    };
 
-    this.eventService.getEvents(this.currentPage, this.pageSize, filter).subscribe({
+    console.log('🧹 Filtre nettoyé:', cleanFilter);
+
+    this.eventService.getEvents(this.currentPage, this.pageSize, cleanFilter).subscribe({
       next: (response) => {
+        console.log('✅ Events loaded:', response);
         this.events = response.content;
         this.totalPages = response.totalPages;
         this.totalElements = response.totalElements;
         this.loading = false;
+        this.cdr.detectChanges();
       },
       error: (err) => {
+        console.error('❌ Error loading events:', err);
         this.error = 'Erreur lors du chargement des événements';
         this.loading = false;
-        console.error(err);
+        this.cdr.detectChanges();
+      },
+      complete: () => {
+        console.log('🏁 Request complete');
       }
     });
   }
@@ -75,7 +93,14 @@ export class EventListComponent implements OnInit {
   }
 
   resetFilters(): void {
-    this.filterForm.reset();
+    this.filterForm.reset({
+      category: null,
+      location: null,
+      startDate: null,
+      endDate: null,
+      minPrice: null,
+      maxPrice: null
+    });
     this.currentPage = 0;
     this.loadEvents();
   }

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { EventService } from '../services/event.service';
@@ -23,7 +23,8 @@ export class EventDetailComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private eventService: EventService,
-    private authService: AuthService
+    private authService: AuthService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -31,23 +32,35 @@ export class EventDetailComponent implements OnInit {
       this.isAuthenticated = !!user;
     });
 
-    const id = this.route.snapshot.params['id'];
+    const id = Number(this.route.snapshot.params['id']);
+    if (isNaN(id)) {
+      this.error = 'ID événement invalide';
+      return;
+    }
     this.loadEvent(id);
   }
 
   loadEvent(id: number): void {
     this.loading = true;
     this.error = null;
+    this.cdr.detectChanges();
 
     this.eventService.getEventById(id).subscribe({
       next: (event) => {
+        console.log('✅ Événement chargé:', event);
         this.event = event;
         this.loading = false;
+        this.cdr.detectChanges();
       },
       error: (err) => {
-        this.error = 'Événement introuvable';
+        console.error('❌ Erreur chargement événement:', err);
+        if (err.status === 404) {
+          this.error = `Événement #${id} introuvable. Vérifiez l'ID ou retournez à la liste.`;
+        } else {
+          this.error = 'Erreur lors du chargement de l\'événement';
+        }
         this.loading = false;
-        console.error(err);
+        this.cdr.detectChanges();
       }
     });
   }

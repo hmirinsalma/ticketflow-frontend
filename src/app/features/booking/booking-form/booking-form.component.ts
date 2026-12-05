@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -26,7 +26,8 @@ export class BookingFormComponent implements OnInit {
     private router: Router,
     private fb: FormBuilder,
     private bookingService: BookingService,
-    private authService: AuthService
+    private authService: AuthService,
+    private cdr: ChangeDetectorRef
   ) {
     this.bookingForm = this.fb.group({
       numberOfTickets: [1, [Validators.required, Validators.min(1), Validators.max(10)]]
@@ -65,11 +66,13 @@ export class BookingFormComponent implements OnInit {
     this.bookingService.createBooking(request).subscribe({
       next: (booking) => {
         this.loading = false;
+        this.cdr.detectChanges();
         this.router.navigate(['/payment', booking.id]);
       },
       error: (err) => {
         this.error = 'Erreur lors de la création de la réservation';
         this.loading = false;
+        this.cdr.detectChanges();
         console.error(err);
       }
     });

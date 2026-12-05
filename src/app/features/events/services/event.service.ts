@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, map, timeout } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { Event } from '../../../core/models/event.model';
+import { EventAdapter, EventBackendResponse } from '../../../core/adapters/event.adapter';
 
 export interface EventFilter {
   category?: string;
@@ -30,29 +31,101 @@ export class EventService {
   constructor(private http: HttpClient) {}
 
   getEvents(page = 0, size = 12, filter?: EventFilter): Observable<PageResponse<Event>> {
-    let params = new HttpParams()
-      .set('page', page.toString())
-      .set('size', size.toString());
+    let params = new HttpParams();
 
-    if (filter) {
-      if (filter.category) params = params.set('category', filter.category);
-      if (filter.location) params = params.set('location', filter.location);
-      if (filter.startDate) params = params.set('startDate', filter.startDate);
-      if (filter.endDate) params = params.set('endDate', filter.endDate);
-      if (filter.minPrice) params = params.set('minPrice', filter.minPrice.toString());
-      if (filter.maxPrice) params = params.set('maxPrice', filter.maxPrice.toString());
-    }
-
-    return this.http.get<PageResponse<Event>>(this.apiUrl, { params });
+    return this.http.get<EventBackendResponse[]>(this.apiUrl, { params }).pipe(
+      timeout(10000),
+      map(backendEvents => {
+        let adaptedEvents = EventAdapter.adaptList(backendEvents);
+        
+        console.log('🔍 Filtre reçu:', filter);
+        console.log('📊 Total événements avant filtre:', adaptedEvents.length);
+        
+        // Vérifier si un filtre est réellement actif
+        const hasActiveFilter = filter && (
+          (filter.category != null && filter.category.trim() !== '') ||
+          (filter.location != null && filter.location.trim() !== '') ||
+          (filter.minPrice != null) ||
+          (filter.maxPrice != null) ||
+          (filter.startDate != null && filter.startDate.trim() !== '') ||
+          (filter.endDate != null && filter.endDate.trim() !== '')
+        );
+        
+        console.log('🎯 Filtre actif?', hasActiveFilter);
+        
+        // Filtrage côté client UNIQUEMENT si un filtre est actif
+        if (hasActiveFilter) {
+          adaptedEvents = adaptedEvents.filter(event => {
+            let matches = true;
+            
+            if (filter.category && filter.category.trim() !== '') {
+              const eventCategory = (event.category || '').toLowerCase();
+              const filterCategory = filter.category.toLowerCase();
+              const categoryMatch = eventCategory.includes(filterCategory);
+              console.log(`Category: "${event.category}" includes "${filter.category}"? ${categoryMatch}`);
+              matches = matches && categoryMatch;
+            }
+            
+            if (filter.location && filter.location.trim() !== '') {
+              const eventLocation = (event.location || '').toLowerCase();
+              const filterLocation = filter.location.toLowerCase().trim();
+              const locationMatch = eventLocation.includes(filterLocation);
+              console.log(`Location: "${event.location}" includes "${filter.location}"? ${locationMatch}`);
+              matches = matches && locationMatch;
+            }
+            
+            if (filter.minPrice !== null && filter.minPrice !== undefined) {
+              matches = matches && event.price >= Number(filter.minPrice);
+            }
+            
+            if (filter.maxPrice !== null && filter.maxPrice !== undefined) {
+              matches = matches && event.price <= Number(filter.maxPrice);
+            }
+            
+            if (filter.startDate && filter.startDate.trim() !== '') {
+              const eventDate = new Date(event.date);
+              const filterDate = new Date(filter.startDate);
+              matches = matches && eventDate >= filterDate;
+            }
+            
+            if (filter.endDate && filter.endDate.trim() !== '') {
+              const eventDate = new Date(event.date);
+              const filterDate = new Date(filter.endDate);
+              matches = matches && eventDate <= filterDate;
+            }
+            
+            return matches;
+          });
+        }
+        
+        console.log('📊 Total événements après filtre:', adaptedEvents.length);
+        
+        const start = page * size;
+        const end = start + size;
+        const paginatedEvents = adaptedEvents.slice(start, end);
+        
+        return {
+          content: paginatedEvents,
+          totalElements: adaptedEvents.length,
+          totalPages: Math.ceil(adaptedEvents.length / size),
+          size: size,
+          number: page
+        };
+      })
+    );
   }
 
   getEventById(id: number): Observable<Event> {
-    return this.http.get<Event>(`${this.apiUrl}/${id}`);
+    return this.http.get<EventBackendResponse>(`${this.apiUrl}/${id}`).pipe(
+      map(backendEvent => EventAdapter.adapt(backendEvent))
+    );
   }
 
   searchEvents(query: string): Observable<Event[]> {
-    return this.http.get<Event[]>(`${this.apiUrl}/search`, {
+    return this.http.get<EventBackendResponse[]>(`${this.apiUrl}/search`, {
       params: { q: query }
-    });
+    }).pipe(
+      map(backendEvents => EventAdapter.adaptList(backendEvents))
+    );
   }
 }

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { User, LoginRequest, RegisterRequest, AuthResponse } from '../models/user.model';
+import { User, LoginRequest, RegisterRequest, AuthResponse, UserRole } from '../models/user.model';
 
 @Injectable({
   providedIn: 'root'
@@ -16,9 +16,20 @@ export class AuthService {
 
   constructor(private http: HttpClient) {
     const storedUser = localStorage.getItem(this.USER_KEY);
-    this.currentUserSubject = new BehaviorSubject<User | null>(
-      storedUser ? JSON.parse(storedUser) : null
-    );
+    
+    // 🔧 MOCK USER TEMPORAIRE - Pour tester sans sécurité
+    const mockUser: User = {
+      id: 1,
+      email: 'test@ticketflow.com',
+      firstName: 'Test',
+      lastName: 'User',
+      role: UserRole.CLIENT
+    };
+    
+    // Si pas d'utilisateur stocké, utiliser le mock
+    const initialUser = storedUser ? JSON.parse(storedUser) : mockUser;
+    
+    this.currentUserSubject = new BehaviorSubject<User | null>(initialUser);
     this.currentUser = this.currentUserSubject.asObservable();
     this.currentUser$ = this.currentUser;
   }

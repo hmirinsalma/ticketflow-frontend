@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ApiService } from '../../../core/services/api.service';
 import { Event } from '../../../core/models/event.model';
+import { EventAdapter, EventBackendResponse } from '../../../core/adapters/event.adapter';
 
 @Component({
   imports: [CommonModule],
@@ -14,7 +15,7 @@ export class HomePage implements OnInit {
   featuredEvents: Event[] = [];
   loading = false;
 
-  constructor(private apiService: ApiService) {}
+  constructor(private apiService: ApiService, private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.loadFeaturedEvents();
@@ -22,15 +23,17 @@ export class HomePage implements OnInit {
 
   loadFeaturedEvents(): void {
     this.loading = true;
-    this.apiService.get<Event[]>('/events', { limit: 6 })
+    this.apiService.get<EventBackendResponse[]>('/events', { limit: 6 })
       .subscribe({
-        next: (events) => {
-          this.featuredEvents = events;
+        next: (backendEvents) => {
+          this.featuredEvents = EventAdapter.adaptList(backendEvents);
           this.loading = false;
+          this.cdr.detectChanges();
         },
         error: (err) => {
           console.error('Error loading events:', err);
           this.loading = false;
+          this.cdr.detectChanges();
         }
       });
   }

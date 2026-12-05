@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PaymentService, Payment } from '../services/payment.service';
@@ -18,7 +18,8 @@ export class PaymentConfirmationComponent implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private paymentService: PaymentService
+    private paymentService: PaymentService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -29,9 +30,19 @@ export class PaymentConfirmationComponent implements OnInit {
   loadPayment(id: number): void {
     this.loading = true;
     this.error = null;
+    this.cdr.detectChanges();
     this.paymentService.getPaymentById(id).subscribe({
-      next: (payment) => { this.payment = payment; this.loading = false; },
-      error: (err) => { this.error = 'Paiement introuvable'; this.loading = false; console.error(err); }
+      next: (payment) => { 
+        this.payment = payment; 
+        this.loading = false;
+        this.cdr.detectChanges();
+      },
+      error: (err) => { 
+        this.error = 'Paiement introuvable'; 
+        this.loading = false;
+        this.cdr.detectChanges();
+        console.error(err);
+      }
     });
   }
 
