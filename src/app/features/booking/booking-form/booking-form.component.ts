@@ -3,7 +3,9 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { BookingService, CreateBookingRequest } from '../services/booking.service';
+import { EventService } from '../../events/services/event.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { Event } from '../../../core/models/event.model';
 
 @Component({
   selector: 'app-booking-form',
@@ -17,7 +19,7 @@ export class BookingFormComponent implements OnInit {
   eventId!: number;
   loading = false;
   error: string | null = null;
-  event: any = null;
+  event: Event | null = null;
   eventPrice = 0;
   maxTickets = 10;
 
@@ -26,6 +28,7 @@ export class BookingFormComponent implements OnInit {
     private router: Router,
     private fb: FormBuilder,
     private bookingService: BookingService,
+    private eventService: EventService,
     private authService: AuthService,
     private cdr: ChangeDetectorRef
   ) {
@@ -36,8 +39,34 @@ export class BookingFormComponent implements OnInit {
 
   ngOnInit(): void {
     this.eventId = +this.route.snapshot.params['eventId'];
-    this.eventPrice = 150;
-    this.maxTickets = 10;
+    this.loadEvent();
+  }
+
+  loadEvent(): void {
+    this.loading = true;
+    this.eventService.getEventById(this.eventId).subscribe({
+      next: (event) => {
+        this.event = event;
+        this.eventPrice = event.price;
+        this.maxTickets = Math.min(10, event.availableSeats);
+        this.bookingForm.patchValue({
+          numberOfTickets: 1
+        });
+        this.bookingForm.get('numberOfTickets')?.setValidators([
+          Validators.required, 
+          Validators.min(1), 
+          Validators.max(this.maxTickets)
+        ]);
+        this.loading = false;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.error = 'Événement introuvable';
+        this.loading = false;
+        this.cdr.detectChanges();
+        console.error(err);
+      }
+    });
   }
 
   get totalAmount(): number {
