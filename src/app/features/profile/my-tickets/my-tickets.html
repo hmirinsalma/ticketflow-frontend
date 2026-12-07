@@ -1,1 +1,138 @@
-<p>my-tickets works!</p>
+<div class="my-tickets-container">
+  <div class="page-header">
+    <h1>Mes Tickets</h1>
+    <p class="subtitle">Accédez à tous vos tickets d'événements</p>
+  </div>
+
+  <!-- Loading State -->
+  <app-loading-spinner *ngIf="loading"></app-loading-spinner>
+
+  <!-- Error State -->
+  <div *ngIf="error && !loading" class="error-message">
+    <i class="fas fa-exclamation-circle"></i>
+    <p>{{ error }}</p>
+    <button class="btn-retry" (click)="loadTickets()">Réessayer</button>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!loading && !error && tickets.length === 0" class="empty-state">
+    <i class="fas fa-ticket-alt"></i>
+    <h3>Aucun ticket</h3>
+    <p>Vous n'avez pas encore de tickets</p>
+    <a routerLink="/events" class="btn-primary">Explorer les événements</a>
+  </div>
+
+  <!-- Tickets Grid -->
+  <div *ngIf="!loading && !error && tickets.length > 0" class="tickets-grid">
+    <div *ngFor="let ticket of tickets" class="ticket-card">
+      <!-- Ticket Header -->
+      <div class="ticket-header">
+        <div class="ticket-info">
+          <h3 class="event-name">{{ ticket.eventName }}</h3>
+          <p class="ticket-code">
+            <i class="fas fa-hashtag"></i>
+            {{ ticket.ticketCode }}
+          </p>
+        </div>
+        <span class="badge" [ngClass]="getStatusClass(ticket.status)">
+          {{ getStatusLabel(ticket.status) }}
+        </span>
+      </div>
+
+      <!-- Ticket Body -->
+      <div class="ticket-body">
+        <div class="event-details">
+          <div class="detail-item">
+            <i class="fas fa-calendar-alt"></i>
+            <div>
+              <span class="detail-label">Date</span>
+              <span class="detail-value">{{ formatDate(ticket.eventDate) }}</span>
+            </div>
+          </div>
+          <div class="detail-item">
+            <i class="fas fa-map-marker-alt"></i>
+            <div>
+              <span class="detail-label">Lieu</span>
+              <span class="detail-value">{{ ticket.eventLocation }}</span>
+            </div>
+          </div>
+          <div class="detail-item">
+            <i class="fas fa-clock"></i>
+            <div>
+              <span class="detail-label">Créé le</span>
+              <span class="detail-value">{{ formatDate(ticket.createdAt) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- QR Code Section -->
+        <div class="qr-code-section">
+          <div class="qr-code-wrapper">
+            <img 
+              *ngIf="ticket.qrCodeUrl" 
+              [src]="ticket.qrCodeUrl" 
+              [alt]="'QR Code pour ' + ticket.ticketCode"
+              class="qr-code-image"
+              (click)="viewQrCode(ticket)"
+            />
+            <div *ngIf="!ticket.qrCodeUrl" class="qr-code-placeholder">
+              <i class="fas fa-qrcode"></i>
+              <p>QR Code non disponible</p>
+            </div>
+          </div>
+          <p class="qr-hint">Scannez ce code à l'entrée</p>
+        </div>
+      </div>
+
+      <!-- Ticket Footer -->
+      <div class="ticket-footer">
+        <button class="btn-action btn-download" (click)="downloadTicket(ticket)">
+          <i class="fas fa-download"></i>
+          Télécharger
+        </button>
+        <button class="btn-action btn-qr" (click)="viewQrCode(ticket)">
+          <i class="fas fa-qrcode"></i>
+          QR Code
+        </button>
+        <button class="btn-action btn-share">
+          <i class="fas fa-share-alt"></i>
+          Partager
+        </button>
+      </div>
+
+      <!-- Ticket Decoration -->
+      <div class="ticket-decoration">
+        <div class="perforation left"></div>
+        <div class="perforation right"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistics Card -->
+  <div *ngIf="!loading && !error && tickets.length > 0" class="stats-card">
+    <h3>Statistiques</h3>
+    <div class="stats-grid">
+      <div class="stat-item">
+        <i class="fas fa-ticket-alt"></i>
+        <div>
+          <span class="stat-value">{{ tickets.length }}</span>
+          <span class="stat-label">Total Tickets</span>
+        </div>
+      </div>
+      <div class="stat-item">
+        <i class="fas fa-check-circle"></i>
+        <div>
+          <span class="stat-value">{{ getActiveTicketsCount() }}</span>
+          <span class="stat-label">Actifs</span>
+        </div>
+      </div>
+      <div class="stat-item">
+        <i class="fas fa-history"></i>
+        <div>
+          <span class="stat-value">{{ getUsedTicketsCount() }}</span>
+          <span class="stat-label">Utilisés</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
