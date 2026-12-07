@@ -1,45 +1,80 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+<nav class="navbar navbar-expand-lg navbar-dark bg-gradient">
   <div class="container">
     <a class="navbar-brand" routerLink="/">
-      <i class="bi bi-ticket-perforated"></i> TicketFlow
+      <i class="bi bi-ticket-perforated-fill"></i>
+      <span class="brand-text">TicketFlow</span>
     </a>
 
     <button class="navbar-toggler" type="button"
             (click)="isMenuCollapsed = !isMenuCollapsed"
-            [attr.aria-expanded]="!isMenuCollapsed">
+            [attr.aria-expanded]="!isMenuCollapsed"
+            aria-controls="navbarNav"
+            aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
     </button>
 
     <div class="collapse navbar-collapse"
          [class.show]="!isMenuCollapsed"
          id="navbarNav">
-      <ul class="navbar-nav ms-auto">
+      <ul class="navbar-nav ms-auto align-items-lg-center">
         <li class="nav-item">
           <a class="nav-link" routerLink="/" routerLinkActive="active"
-             [routerLinkActiveOptions]="{exact: true}">Accueil</a>
+             [routerLinkActiveOptions]="{exact: true}"
+             (click)="isMenuCollapsed = true">
+            <i class="bi bi-house-door"></i> Accueil
+          </a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" routerLink="/events" routerLinkActive="active">Événements</a>
+          <a class="nav-link" routerLink="/events" routerLinkActive="active"
+             (click)="isMenuCollapsed = true">
+            <i class="bi bi-calendar-event"></i> Événements
+          </a>
         </li>
 
-        <ng-container *ngIf="currentUser; else loginLinks">
+        <ng-container *ngIf="currentUser">
           <li class="nav-item">
-            <a class="nav-link" routerLink="/profile" routerLinkActive="active">
-              <i class="bi bi-person-circle"></i> Profil
+            <a class="nav-link" routerLink="/profile/my-bookings" routerLinkActive="active"
+               (click)="isMenuCollapsed = true">
+              <i class="bi bi-bookmark-check"></i> Mes Réservations
             </a>
           </li>
           <li class="nav-item">
-            <button class="btn btn-outline-light btn-sm ms-2" (click)="logout()">
-              Déconnexion
-            </button>
+            <a class="nav-link" routerLink="/profile/my-tickets" routerLinkActive="active"
+               (click)="isMenuCollapsed = true">
+              <i class="bi bi-ticket-perforated"></i> Mes Tickets
+            </a>
+          </li>
+          <li class="nav-item dropdown" ngbDropdown>
+            <a class="nav-link dropdown-toggle profile-link" id="profileDropdown"
+               ngbDropdownToggle role="button">
+              <i class="bi bi-person-circle"></i> Profile
+            </a>
+            <div ngbDropdownMenu aria-labelledby="profileDropdown" class="dropdown-menu-end">
+              <a class="dropdown-item" routerLink="/profile" (click)="isMenuCollapsed = true">
+                <i class="bi bi-person"></i> Mon Profil
+              </a>
+              <a class="dropdown-item" routerLink="/profile/my-bookings" (click)="isMenuCollapsed = true">
+                <i class="bi bi-bookmark-check"></i> Mes Réservations
+              </a>
+              <a class="dropdown-item" routerLink="/profile/my-tickets" (click)="isMenuCollapsed = true">
+                <i class="bi bi-ticket"></i> Mes Tickets
+              </a>
+              <div class="dropdown-divider"></div>
+              <button class="dropdown-item text-danger" (click)="logout()">
+                <i class="bi bi-box-arrow-right"></i> Déconnexion
+              </button>
+            </div>
           </li>
         </ng-container>
 
-        <ng-template #loginLinks>
+        <ng-container *ngIf="!currentUser">
           <li class="nav-item">
-            <a class="btn btn-outline-light btn-sm ms-2" routerLink="/login">Connexion</a>
+            <a class="btn btn-outline-light btn-sm ms-lg-2" routerLink="/login"
+               (click)="isMenuCollapsed = true">
+              <i class="bi bi-box-arrow-in-right"></i> Connexion
+            </a>
           </li>
-        </ng-template>
+        </ng-container>
       </ul>
     </div>
   </div>
