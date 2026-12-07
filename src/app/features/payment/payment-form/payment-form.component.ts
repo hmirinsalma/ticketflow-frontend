@@ -68,12 +68,9 @@ export class PaymentFormComponent implements OnInit {
 
     const request: CreatePaymentRequest = {
       bookingId: this.bookingId,
-      amount: this.booking.totalAmount,
-      paymentMethod: this.paymentForm.value.paymentMethod,
-      cardNumber: this.paymentForm.value.cardNumber,
-      cardHolderName: this.paymentForm.value.cardHolderName,
-      expiryDate: this.paymentForm.value.expiryDate,
-      cvv: this.paymentForm.value.cvv
+      amount: this.booking.totalPrice || 0,
+      currency: 'MAD',
+      method: this.paymentForm.value.paymentMethod
     };
 
     this.paymentService.createPayment(request).subscribe({

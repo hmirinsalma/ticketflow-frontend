@@ -16,11 +16,8 @@ export interface Payment {
 export interface CreatePaymentRequest {
   bookingId: number;
   amount: number;
-  paymentMethod: string;
-  cardNumber?: string;
-  cardHolderName?: string;
-  expiryDate?: string;
-  cvv?: string;
+  currency: string;
+  method: string;
 }
 
 @Injectable({
