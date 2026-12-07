@@ -1,0 +1,18 @@
+<div class="booking-skeleton">
+  <table class="table">
+    <thead>
+      <tr>
+        <th *ngFor="let col of columns">
+          <app-skeleton-loader type="text" [width]="col.width"></app-skeleton-loader>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let row of [].constructor(rows)">
+        <td *ngFor="let col of columns">
+          <app-skeleton-loader type="text" [width]="col.width"></app-skeleton-loader>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
