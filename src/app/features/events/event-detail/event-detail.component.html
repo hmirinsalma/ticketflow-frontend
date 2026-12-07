@@ -1,71 +1,156 @@
 <div class="container mt-4">
-  <!-- LOADING -->
   <app-loading-spinner *ngIf="loading"></app-loading-spinner>
 
-  <!-- ERROR -->
   <div class="alert alert-danger" *ngIf="error">
     <i class="bi bi-exclamation-triangle"></i> {{ error }}
     <button class="btn btn-primary ms-3" (click)="goBack()">Retour aux événements</button>
   </div>
 
-  <!-- EVENT DETAIL -->
   <div *ngIf="event && !loading && !error">
     <button class="btn btn-outline-secondary mb-3" (click)="goBack()">
       <i class="bi bi-arrow-left"></i> Retour
     </button>
 
     <div class="row">
+      <!-- COLONNE GAUCHE -->
       <div class="col-md-8">
-        <img [src]="event.imageUrl || 'assets/default-event.jpg'"
-             class="img-fluid rounded mb-4"
-             [alt]="event.title">
 
-        <h1 class="mb-3">{{ event.title }}</h1>
+        <!-- IMAGE PRINCIPALE -->
+        <div class="rounded overflow-hidden mb-4 shadow">
+          <img [src]="event.imageUrl || 'assets/default-event.jpg'"
+               class="w-100"
+               style="height: 400px; object-fit: cover;"
+               [alt]="event.title">
+        </div>
 
-        <div class="d-flex flex-wrap gap-3 mb-4">
+        <!-- TITRE & BADGES -->
+        <h1 class="fw-bold mb-2">{{ event.title }}</h1>
+        <div class="d-flex flex-wrap gap-2 mb-4">
           <span class="badge bg-primary fs-6">{{ event.category }}</span>
-          <span class="text-muted">
-            <i class="bi bi-calendar"></i> {{ event.date | date:'dd/MM/yyyy HH:mm' }}
+          <span class="badge bg-light text-dark border">
+            <i class="bi bi-calendar text-primary"></i>
+            {{ (event.startAt || event.date) | date:'dd MMMM yyyy à HH:mm' }}
           </span>
-          <span class="text-muted">
-            <i class="bi bi-geo-alt"></i> {{ event.location }}
+          <span class="badge bg-light text-dark border">
+            <i class="bi bi-geo-alt text-danger"></i>
+            {{ event.city || event.location }}
           </span>
         </div>
 
-        <h4>Description</h4>
-        <p class="text-justify">{{ event.description }}</p>
-      </div>
-
-      <div class="col-md-4">
-        <div class="card sticky-top" style="top: 20px;">
+        <!-- DESCRIPTION -->
+        <div class="card border-0 bg-light mb-4">
           <div class="card-body">
-            <h3 class="text-primary mb-4">{{ event.price }} MAD</h3>
+            <h4><i class="bi bi-info-circle text-primary"></i> Description</h4>
+            <p class="text-muted">{{ event.description || 'Aucune description disponible.' }}</p>
+          </div>
+        </div>
 
-            <div class="mb-4">
-              <p class="mb-2"><strong>Places disponibles:</strong></p>
-              <div class="progress" style="height: 25px;">
-                <div class="progress-bar"
-                     [style.width.%]="(event.availableTickets / event.totalTickets) * 100"
-                     [ngClass]="{
-                       'bg-success': event.availableTickets > 50,
-                       'bg-warning': event.availableTickets <= 50 && event.availableTickets > 10,
-                       'bg-danger': event.availableTickets <= 10
-                     }">
-                  {{ event.availableTickets }} / {{ event.totalTickets }}
+        <!-- INFORMATIONS -->
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-body">
+            <h4 class="mb-4"><i class="bi bi-list-check text-primary"></i> Informations</h4>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="d-flex align-items-center gap-3">
+                  <div class="bg-primary bg-opacity-10 rounded p-3">
+                    <i class="bi bi-person-badge fs-4 text-primary"></i>
+                  </div>
+                  <div>
+                    <small class="text-muted">Organisateur</small>
+                    <p class="mb-0 fw-bold">TicketFlow Events</p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="d-flex align-items-center gap-3">
+                  <div class="bg-danger bg-opacity-10 rounded p-3">
+                    <i class="bi bi-geo-alt fs-4 text-danger"></i>
+                  </div>
+                  <div>
+                    <small class="text-muted">Lieu</small>
+                    <p class="mb-0 fw-bold">{{ event.city || event.location || 'Non précisé' }}</p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="d-flex align-items-center gap-3">
+                  <div class="bg-success bg-opacity-10 rounded p-3">
+                    <i class="bi bi-clock fs-4 text-success"></i>
+                  </div>
+                  <div>
+                    <small class="text-muted">Horaire</small>
+                    <p class="mb-0 fw-bold">{{ (event.startAt || event.date) | date:'HH:mm' }}</p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="d-flex align-items-center gap-3">
+                  <div class="bg-warning bg-opacity-10 rounded p-3">
+                    <i class="bi bi-people fs-4 text-warning"></i>
+                  </div>
+                  <div>
+                    <small class="text-muted">Capacité</small>
+                    <p class="mb-0 fw-bold">{{ event.capacity }} personnes</p>
+                  </div>
                 </div>
               </div>
             </div>
+          </div>
+        </div>
 
-            <button class="btn btn-primary btn-lg w-100"
+        <!-- MAP STATIQUE -->
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-body">
+            <h4 class="mb-3"><i class="bi bi-map text-primary"></i> Localisation</h4>
+            <div class="bg-light rounded d-flex align-items-center justify-content-center"
+                 style="height: 200px;">
+              <div class="text-center text-muted">
+                <i class="bi bi-geo-alt-fill display-4 text-danger"></i>
+                <p class="mt-2 fw-bold">{{ event.city || event.location }}</p>
+                <small>Maroc</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- COLONNE DROITE - BOOKING CARD -->
+      <div class="col-md-4">
+        <div class="card shadow sticky-top" style="top: 20px;">
+          <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="bi bi-ticket-perforated"></i> Réserver</h5>
+          </div>
+          <div class="card-body">
+            <h3 class="text-primary mb-4 text-center">{{ event.price }} MAD <small class="text-muted fs-6">/ billet</small></h3>
+
+            <div class="mb-4">
+              <p class="mb-2 fw-bold">Places disponibles:</p>
+              <div class="progress mb-1" style="height: 20px;">
+                <div class="progress-bar"
+                     [style.width.%]="((event.availableTickets ?? 0) / (event.totalTickets ?? 1)) * 100"
+                     [ngClass]="{
+                       'bg-success': (event.availableTickets ?? 0) > 50,
+                       'bg-warning': (event.availableTickets ?? 0) <= 50 && (event.availableTickets ?? 0) > 10,
+                       'bg-danger': (event.availableTickets ?? 0) <= 10
+                     }">
+                </div>
+              </div>
+              <small class="text-muted">{{ event.availableTickets ?? 0 }} / {{ event.totalTickets ?? 0 }} places restantes</small>
+            </div>
+
+            <button class="btn btn-primary btn-lg w-100 mb-3"
                     (click)="onBookNow()"
-                    [disabled]="event.availableTickets === 0">
+                    [disabled]="(event.availableTickets ?? 0) === 0">
               <i class="bi bi-ticket-perforated"></i>
-              {{ event.availableTickets === 0 ? 'Complet' : 'Réserver maintenant' }}
+              {{ (event.availableTickets ?? 0) === 0 ? 'Complet' : 'Réserver maintenant' }}
             </button>
 
-            <p class="text-muted text-center mt-3 small" *ngIf="!isAuthenticated">
-              <i class="bi bi-info-circle"></i> Connexion requise pour réserver
-            </p>
+            <div class="border-top pt-3">
+              <p class="text-muted small mb-1"><i class="bi bi-shield-check text-success"></i> Paiement sécurisé</p>
+              <p class="text-muted small mb-1"><i class="bi bi-arrow-counterclockwise text-info"></i> Remboursement sous 48h</p>
+              <p class="text-muted small mb-0"><i class="bi bi-envelope text-primary"></i> Billets par email</p>
+            </div>
           </div>
         </div>
       </div>

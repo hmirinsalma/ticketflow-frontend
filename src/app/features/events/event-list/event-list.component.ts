@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
+import { ReactiveFormsModule, FormsModule, FormBuilder, FormGroup } from '@angular/forms';
 import { EventService, EventFilter } from '../services/event.service';
 import { Event } from '../../../core/models/event.model';
 import { EventCardComponent } from '../../../shared/components/event-card/event-card.component';
@@ -10,7 +10,7 @@ import { LoadingSpinnerComponent } from '../../../shared/components/loading-spin
 @Component({
   selector: 'app-event-list',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, EventCardComponent, LoadingSpinnerComponent],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, EventCardComponent, LoadingSpinnerComponent],
   templateUrl: './event-list.component.html',
   styleUrls: ['./event-list.component.scss']
 })
@@ -18,6 +18,7 @@ export class EventListComponent implements OnInit {
   events: Event[] = [];
   loading = false;
   error: string | null = null;
+  sortBy = '';
 
   currentPage = 0;
   pageSize = 12;
@@ -117,5 +118,22 @@ export class EventListComponent implements OnInit {
 
   get pages(): number[] {
     return Array.from({ length: this.totalPages }, (_, i) => i);
+  }
+
+  get sortedEvents(): Event[] {
+    const copy = [...this.events];
+    if (this.sortBy === 'price_asc') return copy.sort((a, b) => a.price - b.price);
+    if (this.sortBy === 'price_desc') return copy.sort((a, b) => b.price - a.price);
+    if (this.sortBy === 'date_asc') return copy.sort((a, b) => new Date(a.date || a.startAt || '').getTime() - new Date(b.date || b.startAt || '').getTime());
+    if (this.sortBy === 'date_desc') return copy.sort((a, b) => new Date(b.date || b.startAt || '').getTime() - new Date(a.date || a.startAt || '').getTime());
+    return copy;
+  }
+
+  min(a: number, b: number): number {
+    return Math.min(a, b);
+  }
+
+  onSortChange(): void {
+    this.cdr.detectChanges();
   }
 }

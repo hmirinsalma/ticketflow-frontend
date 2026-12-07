@@ -33,10 +33,10 @@ export class EventService {
   getEvents(page = 0, size = 12, filter?: EventFilter): Observable<PageResponse<Event>> {
     let params = new HttpParams();
 
-    return this.http.get<EventBackendResponse[]>(this.apiUrl, { params }).pipe(
+    return this.http.get<PageResponse<EventBackendResponse>>(this.apiUrl, { params }).pipe(
       timeout(10000),
-      map(backendEvents => {
-        let adaptedEvents = EventAdapter.adaptList(backendEvents);
+      map(response => {
+        let adaptedEvents = EventAdapter.adaptList(response.content);
         
         console.log('🔍 Filtre reçu:', filter);
         console.log('📊 Total événements avant filtre:', adaptedEvents.length);
@@ -83,13 +83,13 @@ export class EventService {
             }
             
             if (filter.startDate && filter.startDate.trim() !== '') {
-              const eventDate = new Date(event.date);
+              const eventDate = new Date(event.date || event.startAt || '');
               const filterDate = new Date(filter.startDate);
               matches = matches && eventDate >= filterDate;
             }
             
             if (filter.endDate && filter.endDate.trim() !== '') {
-              const eventDate = new Date(event.date);
+              const eventDate = new Date(event.date || event.startAt || '');
               const filterDate = new Date(filter.endDate);
               matches = matches && eventDate <= filterDate;
             }
