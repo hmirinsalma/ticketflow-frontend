@@ -5,6 +5,7 @@ import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angula
 import { PaymentService, CreatePaymentRequest } from '../services/payment.service';
 import { BookingService } from '../../booking/services/booking.service';
 import { Booking } from '../../../core/models/booking.model';
+import { FormValidationService } from '../../../core/services/form-validation.service';
 
 @Component({
   selector: 'app-payment-form',
@@ -34,10 +35,23 @@ export class PaymentFormComponent implements OnInit {
   ) {
     this.paymentForm = this.fb.group({
       paymentMethod: ['CREDIT_CARD', Validators.required],
-      cardNumber: ['', [Validators.required, Validators.pattern(/^\d{16}$/)]],
-      cardHolderName: ['', Validators.required],
-      expiryDate: ['', [Validators.required, Validators.pattern(/^(0[1-9]|1[0-2])\/\d{2}$/)]],
-      cvv: ['', [Validators.required, Validators.pattern(/^\d{3,4}$/)]]
+      cardNumber: ['', [
+        Validators.required, 
+        FormValidationService.cardNumberValidator()
+      ]],
+      cardHolderName: ['', [
+        Validators.required, 
+        Validators.minLength(3),
+        Validators.pattern(/^[a-zA-Z\s]+$/)
+      ]],
+      expiryDate: ['', [
+        Validators.required, 
+        FormValidationService.expiryDateValidator()
+      ]],
+      cvv: ['', [
+        Validators.required, 
+        Validators.pattern(/^\d{3,4}$/)
+      ]]
     });
   }
 
@@ -98,5 +112,11 @@ export class PaymentFormComponent implements OnInit {
     let value = event.target.value.replace(/\D/g, '');
     if (value.length >= 2) value = value.slice(0, 2) + '/' + value.slice(2, 4);
     this.paymentForm.patchValue({ expiryDate: value });
+  }
+
+  getErrorMessage(fieldName: string): string {
+    const control = this.paymentForm.get(fieldName);
+    if (!control) return '';
+    return FormValidationService.getErrorMessage(control, fieldName);
   }
 }
