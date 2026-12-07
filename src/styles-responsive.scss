@@ -1,0 +1,275 @@
+// ===================================
+// RESPONSIVE DESIGN - TICKETFLOW
+// ===================================
+
+// BREAKPOINTS
+// mobile:  < 768px
+// tablet:  768px - 1024px
+// desktop: > 1024px
+
+// ===================================
+// GLOBAL
+// ===================================
+* {
+  box-sizing: border-box;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+// ===================================
+// TYPOGRAPHY RESPONSIVE
+// ===================================
+h1 { font-size: clamp(1.5rem, 4vw, 2.5rem); }
+h2 { font-size: clamp(1.3rem, 3vw, 2rem); }
+h3 { font-size: clamp(1.1rem, 2.5vw, 1.75rem); }
+
+// ===================================
+// NAVBAR MOBILE
+// ===================================
+@media (max-width: 767px) {
+  .navbar {
+    padding: 0.5rem 0;
+  }
+
+  .navbar-brand .brand-text {
+    font-size: 1.2rem;
+  }
+
+  .navbar-toggler {
+    padding: 4px 8px;
+    font-size: 1rem;
+  }
+
+  .navbar-collapse.show {
+    padding: 1rem;
+    background: rgba(0,0,0,0.15);
+    border-radius: 10px;
+    margin-top: 0.5rem;
+  }
+
+  .nav-link {
+    padding: 0.6rem 0.5rem !important;
+    font-size: 0.95rem;
+  }
+
+  .btn-outline-light {
+    width: 100%;
+    text-align: center;
+    margin-top: 0.5rem;
+  }
+}
+
+// ===================================
+// EVENT CARDS RESPONSIVE
+// ===================================
+
+// Mobile: 1 colonne
+@media (max-width: 767px) {
+  .row-cols-md-3 > * {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+
+  .event-card {
+    margin-bottom: 1rem;
+  }
+
+  .event-card .card-img-top {
+    height: 180px !important;
+  }
+}
+
+// Tablet: 2 colonnes
+@media (min-width: 768px) and (max-width: 1024px) {
+  .row-cols-md-3 > * {
+    flex: 0 0 50%;
+    max-width: 50%;
+  }
+}
+
+// Desktop: 3 colonnes (défaut Bootstrap)
+
+// ===================================
+// EVENT DETAIL RESPONSIVE
+// ===================================
+@media (max-width: 767px) {
+  .col-md-8, .col-md-4 {
+    padding: 0 10px;
+  }
+
+  .sticky-top {
+    position: relative !important;
+    top: 0 !important;
+    margin-top: 1.5rem;
+  }
+
+  .event-detail-img {
+    height: 220px !important;
+  }
+
+  .info-grid .col-md-6 {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+  .sticky-top {
+    top: 10px !important;
+  }
+}
+
+// ===================================
+// BOOKING & PAYMENT FORMS RESPONSIVE
+// ===================================
+@media (max-width: 767px) {
+  .col-md-8 {
+    padding: 0 8px;
+  }
+
+  .btn-lg {
+    font-size: 1rem;
+    padding: 0.6rem 1rem;
+  }
+
+  .card-body {
+    padding: 1rem;
+  }
+
+  .row.row-cols-2 > * {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+}
+
+// ===================================
+// PAGINATION RESPONSIVE
+// ===================================
+@media (max-width: 767px) {
+  .pagination {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .page-link {
+    padding: 0.4rem 0.6rem;
+    font-size: 0.85rem;
+  }
+
+  nav .d-flex {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+}
+
+// ===================================
+// CONFIRMATION PAGE RESPONSIVE
+// ===================================
+@media (max-width: 767px) {
+  .col-md-8 {
+    padding: 0 10px;
+  }
+
+  .d-grid.gap-3 {
+    gap: 0.75rem !important;
+  }
+
+  .card-body.p-4 {
+    padding: 1rem !important;
+  }
+
+  .row.g-3 > .col-6 {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+}
+
+// ===================================
+// TOUCH GESTURES - CAROUSEL/SLIDER
+// ===================================
+.swipe-container {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  gap: 1rem;
+  padding-bottom: 0.5rem;
+
+  &::-webkit-scrollbar {
+    height: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 2px;
+  }
+
+  .swipe-item {
+    scroll-snap-align: start;
+    flex: 0 0 280px;
+
+    @media (max-width: 767px) {
+      flex: 0 0 85vw;
+    }
+  }
+}
+
+// ===================================
+// HOME PAGE RESPONSIVE
+// ===================================
+@media (max-width: 767px) {
+  .hero-section {
+    padding: 2rem 1rem !important;
+    text-align: center;
+  }
+
+  .hero-section h1 {
+    font-size: 1.8rem;
+  }
+
+  .stats-section .col-md-4 {
+    flex: 0 0 100%;
+    max-width: 100%;
+    margin-bottom: 1rem;
+  }
+}
+
+// ===================================
+// FOOTER RESPONSIVE
+// ===================================
+@media (max-width: 767px) {
+  footer .col-md-4,
+  footer .col-md-2 {
+    flex: 0 0 100%;
+    max-width: 100%;
+    margin-bottom: 1.5rem;
+    text-align: center;
+  }
+
+  footer .d-flex {
+    justify-content: center !important;
+  }
+}
+
+// ===================================
+// UTILITY CLASSES
+// ===================================
+@media (max-width: 767px) {
+  .hide-mobile { display: none !important; }
+  .show-mobile { display: block !important; }
+  .text-center-mobile { text-align: center !important; }
+  .full-width-mobile { width: 100% !important; }
+}
+
+@media (min-width: 768px) {
+  .show-mobile { display: none !important; }
+}
