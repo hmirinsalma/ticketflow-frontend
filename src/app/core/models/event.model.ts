@@ -1,17 +1,20 @@
 export interface Event {
   id: number;
   title: string;
-  description: string;
-  date: string;
-  location: string;
+  description?: string;
+  date?: string;
+  startAt?: string;
+  location?: string;
+  city?: string;
   category: string;
   price: number;
   capacity: number;
   availableSeats: number;
-  totalTickets: number;
-  availableTickets: number;
+  totalTickets?: number;
+  availableTickets?: number;
   imageUrl?: string;
-  status: EventStatus;
+  published?: boolean;
+  status?: EventStatus;
 }
 
 export enum EventStatus {

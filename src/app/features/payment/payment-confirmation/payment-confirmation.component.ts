@@ -47,7 +47,11 @@ export class PaymentConfirmationComponent implements OnInit {
   }
 
   goToBookingSummary(): void {
-    if (this.payment) this.router.navigate(['/booking/summary', this.payment.bookingId]);
+    if (this.payment) this.router.navigate(['/profile/my-bookings']);
+  }
+
+  downloadTickets(): void {
+    alert('Simulation: Vos tickets seraient téléchargés en PDF. Fonctionnalité disponible prochainement !');
   }
 
   goHome(): void {

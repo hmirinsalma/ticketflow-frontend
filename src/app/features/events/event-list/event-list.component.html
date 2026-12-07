@@ -1,13 +1,30 @@
 <div class="container mt-4">
+
+  <!-- HEADER -->
   <div class="d-flex justify-content-between align-items-center mb-4">
-    <h2><i class="bi bi-calendar-event"></i> Événements</h2>
-    <button class="btn btn-outline-primary" (click)="showFilters = !showFilters">
-      <i class="bi bi-funnel"></i> Filtres
-    </button>
+    <div>
+      <h2><i class="bi bi-calendar-event"></i> Événements</h2>
+      <small class="text-muted" *ngIf="totalElements > 0">
+        Affichage {{ currentPage * pageSize + 1 }}-{{ min((currentPage + 1) * pageSize, totalElements) }} sur {{ totalElements }} événements
+      </small>
+    </div>
+    <div class="d-flex gap-2">
+      <!-- TRI -->
+      <select class="form-select w-auto" [(ngModel)]="sortBy" (change)="onSortChange()">
+        <option value="">Trier par...</option>
+        <option value="price_asc">Prix croissant</option>
+        <option value="price_desc">Prix décroissant</option>
+        <option value="date_asc">Date (proche)</option>
+        <option value="date_desc">Date (lointaine)</option>
+      </select>
+      <button class="btn btn-outline-primary" (click)="showFilters = !showFilters">
+        <i class="bi bi-funnel"></i> Filtres
+      </button>
+    </div>
   </div>
 
   <!-- FILTERS -->
-  <div class="card mb-4" *ngIf="showFilters">
+  <div class="card mb-4 shadow-sm" *ngIf="showFilters">
     <div class="card-body">
       <form [formGroup]="filterForm" (ngSubmit)="onFilterChange()">
         <div class="row g-3">
@@ -18,32 +35,26 @@
               <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
             </select>
           </div>
-
           <div class="col-md-3">
             <label class="form-label">Localisation</label>
-            <input type="text" class="form-control" formControlName="location" placeholder="Ville..." [value]="filterForm.get('location')?.value || ''">
+            <input type="text" class="form-control" formControlName="location" placeholder="Ville...">
           </div>
-
           <div class="col-md-3">
             <label class="form-label">Date de début</label>
             <input type="date" class="form-control" formControlName="startDate">
           </div>
-
           <div class="col-md-3">
             <label class="form-label">Date de fin</label>
             <input type="date" class="form-control" formControlName="endDate">
           </div>
-
           <div class="col-md-3">
             <label class="form-label">Prix min (MAD)</label>
-            <input type="number" class="form-control" formControlName="minPrice" placeholder="0" [value]="filterForm.get('minPrice')?.value || ''">
+            <input type="number" class="form-control" formControlName="minPrice" placeholder="0">
           </div>
-
           <div class="col-md-3">
             <label class="form-label">Prix max (MAD)</label>
-            <input type="number" class="form-control" formControlName="maxPrice" placeholder="1000" [value]="filterForm.get('maxPrice')?.value || ''">
+            <input type="number" class="form-control" formControlName="maxPrice" placeholder="1000">
           </div>
-
           <div class="col-md-6 d-flex align-items-end">
             <button type="submit" class="btn btn-primary me-2">
               <i class="bi bi-search"></i> Rechercher
@@ -66,9 +77,44 @@
   </div>
 
   <!-- EVENTS GRID -->
-  <div class="row g-4" *ngIf="!loading && !error">
-    <div class="col-md-4" *ngFor="let event of events">
-      <app-event-card [event]="event" (viewDetails)="onViewDetails($event)"></app-event-card>
+  <div class="row row-cols-1 row-cols-md-3 g-4" *ngIf="!loading && !error && events.length > 0">
+    <div class="col" *ngFor="let event of sortedEvents">
+      <div class="card h-100 event-card shadow-sm border-0" (click)="onViewDetails(event.id)" style="cursor:pointer">
+        <div class="position-relative">
+          <img [src]="event.imageUrl || 'assets/default-event.jpg'"
+               class="card-img-top"
+               style="height: 200px; object-fit: cover;"
+               [alt]="event.title">
+          <span class="badge position-absolute top-0 start-0 m-2"
+                [ngClass]="{
+                  'bg-primary': event.category === 'MUSIC' || event.category === 'Concert',
+                  'bg-danger': event.category === 'SPORT' || event.category === 'Sport',
+                  'bg-success': event.category === 'Festival',
+                  'bg-warning text-dark': event.category === 'Théâtre',
+                  'bg-info': event.category === 'Conférence',
+                  'bg-secondary': true
+                }">
+            {{ event.category }}
+          </span>
+        </div>
+        <div class="card-body d-flex flex-column">
+          <h5 class="card-title fw-bold">{{ event.title }}</h5>
+          <p class="card-text text-muted small mb-1">
+            <i class="bi bi-geo-alt-fill text-danger"></i> {{ event.city || event.location }}
+          </p>
+          <p class="card-text text-muted small mb-3">
+            <i class="bi bi-calendar-event text-primary"></i>
+            {{ (event.startAt || event.date) | date:'dd/MM/yyyy' }}
+          </p>
+          <div class="mt-auto d-flex justify-content-between align-items-center">
+            <span class="fw-bold text-primary fs-5">{{ event.price }} MAD</span>
+            <span class="badge bg-success">{{ event.availableSeats || event.availableTickets }} places</span>
+          </div>
+          <button class="btn btn-primary mt-3 w-100" (click)="onViewDetails(event.id); $event.stopPropagation()">
+            <i class="bi bi-info-circle"></i> Détails
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -80,17 +126,31 @@
 
   <!-- PAGINATION -->
   <nav *ngIf="totalPages > 1" class="mt-5">
-    <ul class="pagination justify-content-center">
-      <li class="page-item" [class.disabled]="currentPage === 0">
-        <button class="page-link" (click)="onPageChange(currentPage - 1)">Précédent</button>
-      </li>
-      <li class="page-item" *ngFor="let page of pages"
-          [class.active]="page === currentPage">
-        <button class="page-link" (click)="onPageChange(page)">{{ page + 1 }}</button>
-      </li>
-      <li class="page-item" [class.disabled]="currentPage === totalPages - 1">
-        <button class="page-link" (click)="onPageChange(currentPage + 1)">Suivant</button>
-      </li>
-    </ul>
+    <div class="d-flex justify-content-between align-items-center">
+      <small class="text-muted">
+        Page {{ currentPage + 1 }} sur {{ totalPages }}
+      </small>
+      <ul class="pagination mb-0">
+        <li class="page-item" [class.disabled]="currentPage === 0">
+          <button class="page-link" (click)="onPageChange(currentPage - 1)">
+            <i class="bi bi-chevron-left"></i> Précédent
+          </button>
+        </li>
+        <li class="page-item" *ngFor="let page of pages" [class.active]="page === currentPage">
+          <button class="page-link" (click)="onPageChange(page)">{{ page + 1 }}</button>
+        </li>
+        <li class="page-item" [class.disabled]="currentPage === totalPages - 1">
+          <button class="page-link" (click)="onPageChange(currentPage + 1)">
+            Suivant <i class="bi bi-chevron-right"></i>
+          </button>
+        </li>
+      </ul>
+    </div>
   </nav>
+
 </div>
+
+<style>
+.event-card { transition: transform 0.2s, box-shadow 0.2s; }
+.event-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.15) !important; }
+</style>

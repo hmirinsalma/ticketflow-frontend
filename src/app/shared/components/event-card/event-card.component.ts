@@ -18,14 +18,14 @@ export class EventCardComponent {
   }
 
   get availabilityClass(): string {
-    if (this.event.availableTickets === 0) return 'text-danger';
-    if (this.event.availableTickets < 10) return 'text-warning';
+    if ((this.event.availableTickets ?? 0) === 0) return 'text-danger';
+    if ((this.event.availableTickets ?? 0) < 10) return 'text-warning';
     return 'text-success';
   }
 
   get availabilityText(): string {
-    if (this.event.availableTickets === 0) return 'Complet';
-    if (this.event.availableTickets < 10) return `${this.event.availableTickets} places restantes`;
+    if ((this.event.availableTickets ?? 0) === 0) return 'Complet';
+    if ((this.event.availableTickets ?? 0) < 10) return `${this.event.availableTickets} places restantes`;
     return `${this.event.availableTickets} places disponibles`;
   }
 }
