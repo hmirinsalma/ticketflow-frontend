@@ -9,6 +9,8 @@ import { CommonModule } from '@angular/common';
   styleUrls: ['./loading-spinner.component.scss']
 })
 export class LoadingSpinnerComponent {
-  @Input() message = 'Chargement...';
-  @Input() size: 'sm' | 'md' | 'lg' = 'md';
+  @Input() message: string = 'Chargement...';
+  @Input() size: 'small' | 'medium' | 'large' = 'medium';
+  @Input() overlay: boolean = false;
+  @Input() fullScreen: boolean = false;
 }

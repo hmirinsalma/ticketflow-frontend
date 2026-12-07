@@ -1,0 +1,14 @@
+<div class="toast-container">
+  <div *ngFor="let toast of toasts" 
+       class="toast" 
+       [class]="'toast-' + toast.type"
+       [@slideIn]>
+    <div class="toast-content">
+      <i [class]="getIcon(toast.type)" class="toast-icon"></i>
+      <span class="toast-message">{{ toast.message }}</span>
+    </div>
+    <button class="toast-close" (click)="removeToast(toast.id)" aria-label="Fermer">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+</div>

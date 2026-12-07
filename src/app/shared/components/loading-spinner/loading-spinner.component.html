@@ -1,9 +1,11 @@
-<div class="text-center py-5">
-  <div class="spinner-border"
-       [class.spinner-border-sm]="size === 'sm'"
-       [class.spinner-border-lg]="size === 'lg'"
-       role="status">
-    <span class="visually-hidden">{{ message }}</span>
+<div class="loading-container" 
+     [class.overlay]="overlay"
+     [class.full-screen]="fullScreen">
+  <div class="spinner-wrapper">
+    <div class="spinner" [class]="'spinner-' + size">
+      <div class="double-bounce1"></div>
+      <div class="double-bounce2"></div>
+    </div>
+    <p class="loading-message" *ngIf="message">{{ message }}</p>
   </div>
-  <p class="mt-3 text-muted">{{ message }}</p>
 </div>

@@ -1,0 +1,9 @@
+<div class="global-loading-overlay" *ngIf="isLoading$ | async">
+  <div class="loading-content">
+    <div class="spinner">
+      <div class="double-bounce1"></div>
+      <div class="double-bounce2"></div>
+    </div>
+    <p class="loading-text">{{ loadingMessage$ | async }}</p>
+  </div>
+</div>

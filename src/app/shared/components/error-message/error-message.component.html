@@ -1,0 +1,12 @@
+<div class="alert-message" [class]="'alert-' + type" *ngIf="message">
+  <div class="alert-content">
+    <i [class]="'bi ' + icon" *ngIf="showIcon" class="alert-icon"></i>
+    <div class="alert-text">
+      <h5 class="alert-title" *ngIf="title || defaultTitle">{{ defaultTitle }}</h5>
+      <p class="alert-message">{{ message }}</p>
+    </div>
+  </div>
+  <button class="alert-close" *ngIf="dismissible" (click)="dismiss()" aria-label="Fermer">
+    <i class="bi bi-x-lg"></i>
+  </button>
+</div>

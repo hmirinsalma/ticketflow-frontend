@@ -1,0 +1,109 @@
+.alert-message {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 1rem 1.25rem;
+  border-radius: 12px;
+  margin-bottom: 1rem;
+  border: 1px solid;
+  animation: slideIn 0.3s ease;
+
+  &.alert-error {
+    background-color: #fff5f5;
+    border-color: #feb2b2;
+    color: #c53030;
+
+    .alert-icon {
+      color: #f56565;
+    }
+  }
+
+  &.alert-warning {
+    background-color: #fffaf0;
+    border-color: #fbd38d;
+    color: #c05621;
+
+    .alert-icon {
+      color: #ed8936;
+    }
+  }
+
+  &.alert-info {
+    background-color: #ebf8ff;
+    border-color: #90cdf4;
+    color: #2c5282;
+
+    .alert-icon {
+      color: #4299e1;
+    }
+  }
+
+  &.alert-success {
+    background-color: #f0fff4;
+    border-color: #9ae6b4;
+    color: #22543d;
+
+    .alert-icon {
+      color: #48bb78;
+    }
+  }
+}
+
+.alert-content {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  flex: 1;
+}
+
+.alert-icon {
+  font-size: 1.5rem;
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+
+.alert-text {
+  flex: 1;
+}
+
+.alert-title {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0 0 0.25rem 0;
+}
+
+.alert-message {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.alert-close {
+  background: none;
+  border: none;
+  padding: 0.25rem;
+  cursor: pointer;
+  color: inherit;
+  opacity: 0.6;
+  transition: opacity 0.3s ease;
+  flex-shrink: 0;
+
+  &:hover {
+    opacity: 1;
+  }
+
+  i {
+    font-size: 1rem;
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
