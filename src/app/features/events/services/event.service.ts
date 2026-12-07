@@ -1,9 +1,11 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, map, timeout } from 'rxjs';
+import { Observable, map, timeout, of } from 'rxjs';
+import { tap } from 'rxjs/operators';
 import { environment } from '../../../../environments/environment';
 import { Event } from '../../../core/models/event.model';
 import { EventAdapter, EventBackendResponse } from '../../../core/adapters/event.adapter';
+import { CacheService } from '../../../core/services/cache.service';
 
 export interface EventFilter {
   category?: string;
@@ -28,9 +30,16 @@ export interface PageResponse<T> {
 export class EventService {
   private apiUrl = `${environment.apiUrl}/events`;
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private cache: CacheService) {}
 
   getEvents(page = 0, size = 12, filter?: EventFilter): Observable<PageResponse<Event>> {
+    const cacheKey = `events_${page}_${size}_${JSON.stringify(filter)}`;
+    const cached = this.cache.get<PageResponse<Event>>(cacheKey);
+    if (cached) {
+      console.log('✅ Cache hit:', cacheKey);
+      return of(cached);
+    }
+
     let params = new HttpParams();
 
     return this.http.get<PageResponse<EventBackendResponse>>(this.apiUrl, { params }).pipe(
@@ -111,7 +120,8 @@ export class EventService {
           size: size,
           number: page
         };
-      })
+      }),
+      tap(result => this.cache.set(cacheKey, result))
     );
   }
 
