@@ -23,6 +23,40 @@
     </div>
   </div>
 
+  <!-- FILTRES CATÉGORIES -->
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <button class="btn btn-sm"
+            [ngClass]="selectedCategory === null ? 'btn-primary' : 'btn-outline-secondary'"
+            (click)="filterByCategory(null)">
+      <i class="bi bi-grid"></i> Tous
+    </button>
+    <button class="btn btn-sm"
+            [ngClass]="selectedCategory === 'MUSIC' ? 'btn-primary' : 'btn-outline-primary'"
+            (click)="filterByCategory('MUSIC')">
+      <i class="bi bi-music-note"></i> Concert
+    </button>
+    <button class="btn btn-sm"
+            [ngClass]="selectedCategory === 'SPORT' ? 'btn-danger' : 'btn-outline-danger'"
+            (click)="filterByCategory('SPORT')">
+      <i class="bi bi-trophy"></i> Sport
+    </button>
+    <button class="btn btn-sm"
+            [ngClass]="selectedCategory === 'Festival' ? 'btn-success' : 'btn-outline-success'"
+            (click)="filterByCategory('Festival')">
+      <i class="bi bi-stars"></i> Festival
+    </button>
+    <button class="btn btn-sm"
+            [ngClass]="selectedCategory === 'Théâtre' ? 'btn-warning' : 'btn-outline-warning'"
+            (click)="filterByCategory('Théâtre')">
+      <i class="bi bi-masks-theater"></i> Théâtre
+    </button>
+    <button class="btn btn-sm"
+            [ngClass]="selectedCategory === 'Conférence' ? 'btn-info' : 'btn-outline-info'"
+            (click)="filterByCategory('Conférence')">
+      <i class="bi bi-mic"></i> Conférence
+    </button>
+  </div>
+
   <!-- FILTERS -->
   <div class="card mb-4 shadow-sm" *ngIf="showFilters">
     <div class="card-body">

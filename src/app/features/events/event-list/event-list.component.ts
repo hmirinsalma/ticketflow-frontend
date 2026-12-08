@@ -19,6 +19,7 @@ export class EventListComponent implements OnInit {
   loading = false;
   error: string | null = null;
   sortBy = '';
+  selectedCategory: string | null = null;
 
   currentPage = 0;
   pageSize = 12;
@@ -121,12 +122,20 @@ export class EventListComponent implements OnInit {
   }
 
   get sortedEvents(): Event[] {
-    const copy = [...this.events];
+    let copy = [...this.events];
+    if (this.selectedCategory) {
+      copy = copy.filter(e => (e.category || '').toUpperCase() === this.selectedCategory!.toUpperCase());
+    }
     if (this.sortBy === 'price_asc') return copy.sort((a, b) => a.price - b.price);
     if (this.sortBy === 'price_desc') return copy.sort((a, b) => b.price - a.price);
     if (this.sortBy === 'date_asc') return copy.sort((a, b) => new Date(a.date || a.startAt || '').getTime() - new Date(b.date || b.startAt || '').getTime());
     if (this.sortBy === 'date_desc') return copy.sort((a, b) => new Date(b.date || b.startAt || '').getTime() - new Date(a.date || a.startAt || '').getTime());
     return copy;
+  }
+
+  filterByCategory(category: string | null): void {
+    this.selectedCategory = category;
+    this.cdr.detectChanges();
   }
 
   min(a: number, b: number): number {
