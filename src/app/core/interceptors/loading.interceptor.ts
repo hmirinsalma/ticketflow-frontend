@@ -32,3 +32,9 @@ export class LoadingInterceptor implements HttpInterceptor {
     );
   }
 }
+
+// Export fonctionnel pour utilisation avec withInterceptors()
+export const loadingInterceptor: any = (req: any, next: any) => {
+  const interceptor = new LoadingInterceptor(new LoadingService());
+  return interceptor.intercept(req, next);
+};

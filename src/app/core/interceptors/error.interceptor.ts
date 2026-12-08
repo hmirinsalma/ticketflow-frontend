@@ -65,3 +65,9 @@ export class ErrorInterceptor implements HttpInterceptor {
     );
   }
 }
+
+// Export fonctionnel pour utilisation avec withInterceptors()
+export const errorInterceptor: any = (req: any, next: any) => {
+  const interceptor = new ErrorInterceptor(new ToastService());
+  return interceptor.intercept(req, next);
+};

@@ -50,6 +50,6 @@ export class ToastContainerComponent implements OnInit, OnDestroy {
       warning: 'bi bi-exclamation-triangle-fill',
       info: 'bi bi-info-circle-fill'
     };
-    return icons[type] || icons.info;
+    return icons[type] || icons['info'];
   }
 }

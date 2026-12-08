@@ -1,0 +1,238 @@
+<div class="admin-events-container">
+  <!-- En-tête -->
+  <div class="admin-header">
+    <h1 class="page-title">
+      <i class="bi bi-calendar-event"></i>
+      Gestion des Événements
+    </h1>
+    <button class="btn btn-primary" routerLink="/admin/events/new">
+      <i class="bi bi-plus-circle"></i>
+      Nouvel Événement
+    </button>
+  </div>
+
+  <!-- Barre de recherche et filtres -->
+  <div class="filters-section">
+    <!-- Barre de recherche -->
+    <div class="search-bar">
+      <i class="bi bi-search"></i>
+      <input 
+        type="text" 
+        class="form-control" 
+        placeholder="Rechercher par titre, lieu, catégorie..."
+        [(ngModel)]="searchQuery"
+        (ngModelChange)="onSearchChange()"
+      />
+      <button 
+        *ngIf="searchQuery" 
+        class="clear-btn" 
+        (click)="searchQuery = ''; onSearchChange()"
+      >
+        <i class="bi bi-x-circle"></i>
+      </button>
+    </div>
+
+    <!-- Filtres par statut -->
+    <div class="status-filters">
+      <span class="filter-label">Statut:</span>
+      <button 
+        class="filter-btn"
+        [class.active]="statusFilter === 'all'"
+        (click)="onStatusFilterChange('all')"
+      >
+        <i class="bi bi-grid"></i>
+        Tous ({{ allEvents.length }})
+      </button>
+      <button 
+        class="filter-btn"
+        [class.active]="statusFilter === 'published'"
+        (click)="onStatusFilterChange('published')"
+      >
+        <i class="bi bi-check-circle"></i>
+        Publiés ({{ getPublishedCount() }})
+      </button>
+      <button 
+        class="filter-btn"
+        [class.active]="statusFilter === 'draft'"
+        (click)="onStatusFilterChange('draft')"
+      >
+        <i class="bi bi-clock"></i>
+        Brouillons ({{ getDraftCount() }})
+      </button>
+    </div>
+  </div>
+
+  <!-- Résultats -->
+  <div class="results-info" *ngIf="!loading && !error">
+    <span class="result-count">
+      {{ filteredEvents.length }} événement(s) trouvé(s)
+    </span>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-container" *ngIf="loading">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+    <p>Chargement des événements...</p>
+  </div>
+
+  <!-- Erreur -->
+  <div class="alert alert-danger" *ngIf="error && !loading">
+    <i class="bi bi-exclamation-triangle"></i>
+    {{ error }}
+    <button class="btn btn-sm btn-outline-danger ms-3" (click)="loadEvents()">
+      Réessayer
+    </button>
+  </div>
+
+  <!-- Table des événements -->
+  <div class="table-container" *ngIf="!loading && !error && paginatedEvents.length > 0">
+    <table class="events-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th class="sortable" (click)="sortBy('title')">
+            Titre
+            <i [class]="getSortIcon('title')"></i>
+          </th>
+          <th class="sortable" (click)="sortBy('date')">
+            Date
+            <i [class]="getSortIcon('date')"></i>
+          </th>
+          <th>Lieu</th>
+          <th class="sortable" (click)="sortBy('category')">
+            Catégorie
+            <i [class]="getSortIcon('category')"></i>
+          </th>
+          <th class="sortable" (click)="sortBy('price')">
+            Prix
+            <i [class]="getSortIcon('price')"></i>
+          </th>
+          <th>Capacité</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let event of paginatedEvents" class="event-row">
+          <td class="event-id">#{{ event.id }}</td>
+          <td class="event-title">
+            <strong>{{ event.title }}</strong>
+          </td>
+          <td class="event-date">{{ formatDate(event.date) }}</td>
+          <td class="event-location">
+            <i class="bi bi-geo-alt"></i>
+            {{ event.location }}
+          </td>
+          <td class="event-category">
+            <span class="category-badge" [attr.data-category]="event.category">
+              {{ event.category }}
+            </span>
+          </td>
+          <td class="event-price">{{ formatPrice(event.price) }}</td>
+          <td class="event-capacity">
+            <span class="capacity-info">
+              {{ event.availableSeats }} / {{ event.capacity }}
+            </span>
+          </td>
+          <td class="event-status">
+            <span class="badge" [class]="getStatusBadgeClass(event.published)">
+              {{ getStatusText(event.published) }}
+            </span>
+          </td>
+          <td class="event-actions">
+            <div class="action-buttons">
+              <button 
+                class="btn-action btn-toggle"
+                [title]="event.published ? 'Dépublier' : 'Publier'"
+                (click)="togglePublishStatus(event)"
+              >
+                <i [class]="event.published ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
+              </button>
+              <button 
+                class="btn-action btn-edit"
+                title="Éditer"
+                (click)="editEvent(event.id)"
+              >
+                <i class="bi bi-pencil"></i>
+              </button>
+              <button 
+                class="btn-action btn-delete"
+                title="Supprimer"
+                (click)="deleteEvent(event.id)"
+              >
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Aucun résultat -->
+  <div class="no-results" *ngIf="!loading && !error && paginatedEvents.length === 0">
+    <i class="bi bi-inbox"></i>
+    <h3>Aucun événement trouvé</h3>
+    <p *ngIf="searchQuery || statusFilter !== 'all'">
+      Essayez de modifier vos filtres ou votre recherche
+    </p>
+    <button class="btn btn-primary" routerLink="/admin/events/new">
+      <i class="bi bi-plus-circle"></i>
+      Créer le premier événement
+    </button>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination-container" *ngIf="!loading && !error && filteredEvents.length > 0">
+    <div class="pagination-info">
+      Affichage de {{ (currentPage - 1) * itemsPerPage + 1 }} 
+      à {{ Math.min(currentPage * itemsPerPage, filteredEvents.length) }} 
+      sur {{ filteredEvents.length }} événements
+    </div>
+    
+    <nav class="pagination" *ngIf="totalPages > 1">
+      <button 
+        class="page-btn"
+        [disabled]="currentPage === 1"
+        (click)="previousPage()"
+      >
+        <i class="bi bi-chevron-left"></i>
+        Précédent
+      </button>
+      
+      <button 
+        *ngFor="let page of getPageNumbers()"
+        class="page-number"
+        [class.active]="page === currentPage"
+        (click)="goToPage(page)"
+      >
+        {{ page }}
+      </button>
+      
+      <button 
+        class="page-btn"
+        [disabled]="currentPage === totalPages"
+        (click)="nextPage()"
+      >
+        Suivant
+        <i class="bi bi-chevron-right"></i>
+      </button>
+    </nav>
+    
+    <div class="items-per-page">
+      <label>Éléments par page:</label>
+      <select 
+        class="form-select" 
+        [(ngModel)]="itemsPerPage"
+        (ngModelChange)="currentPage = 1; calculatePagination(); updatePaginatedEvents()"
+      >
+        <option [value]="5">5</option>
+        <option [value]="10">10</option>
+        <option [value]="25">25</option>
+        <option [value]="50">50</option>
+      </select>
+    </div>
+  </div>
+</div>

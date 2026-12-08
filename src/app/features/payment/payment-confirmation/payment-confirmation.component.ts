@@ -100,10 +100,6 @@ export class PaymentConfirmationComponent implements OnInit {
     if (this.payment) this.router.navigate(['/profile/my-bookings']);
   }
 
-  downloadTickets(): void {
-    alert('Simulation: Vos tickets seraient téléchargés en PDF. Fonctionnalité disponible prochainement !');
-  }
-
   goHome(): void {
     this.router.navigate(['/']);
   }
