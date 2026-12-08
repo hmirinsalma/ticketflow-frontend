@@ -1,0 +1,124 @@
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+
+// Validateur personnalisé : date au moins 24h dans le futur
+function futureDateValidator(control: AbstractControl): ValidationErrors | null {
+  if (!control.value) return null;
+  const inputDate = new Date(control.value);
+  const minDate = new Date();
+  minDate.setHours(minDate.getHours() + 24);
+  return inputDate >= minDate ? null : { pastDate: true };
+}
+
+@Component({
+  selector: 'app-event-form',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule],
+  templateUrl: './event-form.component.html',
+  styleUrls: ['./event-form.component.scss']
+})
+export class EventFormComponent implements OnInit, OnDestroy {
+  eventForm!: FormGroup;
+  isEditMode = false;
+  eventId: number | null = null;
+  previewImage: string = '';
+  autoSaveStatus: 'saved' | 'saving' | 'unsaved' = 'unsaved';
+  lastSaved: Date | null = null;
+  private autoSaveInterval: any;
+
+  categories = ['MUSIC', 'SPORT', 'Festival', 'Théâtre', 'Conférence', 'Autre'];
+
+  constructor(
+    private fb: FormBuilder,
+    private route: ActivatedRoute,
+    private router: Router
+  ) {}
+
+  ngOnInit(): void {
+    this.eventId = this.route.snapshot.params['id'] ? +this.route.snapshot.params['id'] : null;
+    this.isEditMode = !!this.eventId;
+
+    this.eventForm = this.fb.group({
+      title: ['', [Validators.required, Validators.minLength(3)]],
+      description: ['', [Validators.required, Validators.minLength(10)]],
+      category: ['', Validators.required],
+      city: ['', Validators.required],
+      startAt: ['', [Validators.required, futureDateValidator]],
+      price: [0, [Validators.required, Validators.min(0)]],
+      capacity: [100, [Validators.required, Validators.min(1)]],
+      imageUrl: ['']
+    });
+
+    // Charger le brouillon sauvegardé si existe
+    const draft = localStorage.getItem('event_draft');
+    if (draft && !this.isEditMode) {
+      this.eventForm.patchValue(JSON.parse(draft));
+      this.autoSaveStatus = 'saved';
+    }
+
+    // Prévisualisation image
+    this.eventForm.get('imageUrl')?.valueChanges.subscribe(url => {
+      this.previewImage = url || '';
+    });
+
+    // Auto-save toutes les 30 secondes
+    this.autoSaveInterval = setInterval(() => {
+      this.autoSave();
+    }, 30000);
+  }
+
+  ngOnDestroy(): void {
+    if (this.autoSaveInterval) {
+      clearInterval(this.autoSaveInterval);
+    }
+  }
+
+  autoSave(): void {
+    if (this.eventForm.dirty && !this.isEditMode) {
+      this.autoSaveStatus = 'saving';
+      localStorage.setItem('event_draft', JSON.stringify(this.eventForm.value));
+      setTimeout(() => {
+        this.autoSaveStatus = 'saved';
+        this.lastSaved = new Date();
+      }, 500);
+    }
+  }
+
+  onSubmit(): void {
+    if (this.eventForm.invalid) {
+      this.eventForm.markAllAsTouched();
+      return;
+    }
+    console.log('Formulaire soumis:', this.eventForm.value);
+    localStorage.removeItem('event_draft');
+    this.router.navigate(['/admin']);
+  }
+
+  duplicate(): void {
+    if (this.isEditMode) {
+      const values = { ...this.eventForm.value };
+      values.title = values.title + ' (Copie)';
+      localStorage.setItem('event_draft', JSON.stringify(values));
+      this.router.navigate(['/admin/event-form']);
+    }
+  }
+
+  goBack(): void {
+    this.router.navigate(['/admin']);
+  }
+
+  // Getters pour les erreurs
+  get title() { return this.eventForm.get('title'); }
+  get description() { return this.eventForm.get('description'); }
+  get category() { return this.eventForm.get('category'); }
+  get city() { return this.eventForm.get('city'); }
+  get startAt() { return this.eventForm.get('startAt'); }
+  get price() { return this.eventForm.get('price'); }
+  get capacity() { return this.eventForm.get('capacity'); }
+
+  get previewData() {
+    return this.eventForm.value;
+  }
+}
