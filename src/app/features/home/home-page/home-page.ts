@@ -46,16 +46,20 @@ export class HomePage implements OnInit {
     this.loading = true;
     this.error = '';
     
+    console.log('🔍 Chargement événements depuis:', `${window.location.origin.replace('4200', '8082')}/api/v1/events`);
+    
     this.apiService.get<EventBackendResponse[]>('/events')
       .subscribe({
         next: (backendEvents) => {
+          console.log('✅ Événements reçus:', backendEvents.length, backendEvents);
           // Adapter les événements et prendre les 6 premiers
           this.popularEvents = EventAdapter.adaptList(backendEvents).slice(0, 6);
+          console.log('✅ Événements adaptés:', this.popularEvents.length, this.popularEvents);
           this.loading = false;
           this.cdr.detectChanges();
         },
         error: (err) => {
-          console.error('Error loading events:', err);
+          console.error('❌ Error loading events:', err);
           this.error = 'Impossible de charger les événements. Veuillez réessayer.';
           this.loading = false;
           this.cdr.detectChanges();

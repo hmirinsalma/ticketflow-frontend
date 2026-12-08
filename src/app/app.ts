@@ -1,9 +1,11 @@
 import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { routeAnimations } from './core/animations/route-animations';
+import { ToastContainerComponent } from './shared/components/toast-container/toast-container.component';
+import { GlobalLoadingComponent } from './shared/components/global-loading/global-loading.component';
 
 @Component({
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, ToastContainerComponent, GlobalLoadingComponent],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
