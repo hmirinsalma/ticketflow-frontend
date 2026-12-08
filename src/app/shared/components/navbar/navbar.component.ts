@@ -2,8 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
-import { AuthService } from '../../../core/services/auth.service';
-import { User } from '../../../core/models/user.model';
+import { AuthService, AuthResponse } from '../../../features/auth/services/auth.service';
 
 @Component({
   selector: 'app-navbar',
@@ -13,7 +12,7 @@ import { User } from '../../../core/models/user.model';
   styleUrls: ['./navbar.component.scss']
 })
 export class NavbarComponent implements OnInit {
-  currentUser: User | null = null;
+  currentUser: AuthResponse | null = null;
   isMenuCollapsed = true;
 
   constructor(

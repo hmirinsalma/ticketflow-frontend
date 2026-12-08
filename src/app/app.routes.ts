@@ -6,6 +6,14 @@ export const routes: Routes = [
     loadChildren: () => import('./features/home/home.module').then(m => m.HomeModule)
   },
   {
+    path: 'login',
+    loadComponent: () => import('./features/auth/components/login/login.component').then(m => m.LoginComponent)
+  },
+  {
+    path: 'register',
+    loadComponent: () => import('./features/auth/components/register/register.component').then(m => m.RegisterComponent)
+  },
+  {
     path: 'events',
     loadChildren: () => import('./features/events/events.module').then(m => m.EventsModule)
   },
