@@ -27,11 +27,16 @@ export class EventAdapter {
       totalTickets: backendEvent.capacity,
       availableTickets: backendEvent.availableSeats,
       imageUrl: undefined,
-      status: backendEvent.published ? EventStatus.PUBLISHED : EventStatus.DRAFT
+      status: backendEvent.published ? EventStatus.PUBLISHED : EventStatus.DRAFT,
+      published: backendEvent.published
     };
   }
 
   static adaptList(backendEvents: EventBackendResponse[]): Event[] {
+    if (!backendEvents || !Array.isArray(backendEvents)) {
+      console.error('adaptList: backendEvents is not an array:', backendEvents);
+      return [];
+    }
     return backendEvents.map(event => this.adapt(event));
   }
 }

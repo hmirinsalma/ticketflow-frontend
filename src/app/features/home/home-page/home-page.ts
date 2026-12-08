@@ -46,12 +46,21 @@ export class HomePage implements OnInit {
     this.loading = true;
     this.error = '';
     
-    console.log('🔍 Chargement événements depuis:', `${window.location.origin.replace('4200', '8082')}/api/v1/events`);
+    console.log('🔍 Chargement événements depuis:', `http://localhost:8082/api/v1/events`);
     
     this.apiService.get<EventBackendResponse[]>('/events')
       .subscribe({
         next: (backendEvents) => {
-          console.log('✅ Événements reçus:', backendEvents.length, backendEvents);
+          console.log('✅ Événements reçus (brut):', backendEvents);
+          
+          // Vérifier si backendEvents est un tableau
+          if (!Array.isArray(backendEvents)) {
+            console.error('❌ Les données reçues ne sont pas un tableau:', typeof backendEvents, backendEvents);
+            this.error = 'Format de données invalide reçu du serveur';
+            this.loading = false;
+            return;
+          }
+          
           // Adapter les événements et prendre les 6 premiers
           this.popularEvents = EventAdapter.adaptList(backendEvents).slice(0, 6);
           console.log('✅ Événements adaptés:', this.popularEvents.length, this.popularEvents);
@@ -60,6 +69,8 @@ export class HomePage implements OnInit {
         },
         error: (err) => {
           console.error('❌ Error loading events:', err);
+          console.error('❌ Error status:', err.status);
+          console.error('❌ Error message:', err.message);
           this.error = 'Impossible de charger les événements. Veuillez réessayer.';
           this.loading = false;
           this.cdr.detectChanges();
