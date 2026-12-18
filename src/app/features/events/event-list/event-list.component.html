@@ -33,27 +33,32 @@
     <button class="btn btn-sm"
             [ngClass]="selectedCategory === 'MUSIC' ? 'btn-primary' : 'btn-outline-primary'"
             (click)="filterByCategory('MUSIC')">
-      <i class="bi bi-music-note"></i> Concert
+      <i class="bi bi-music-note-beamed"></i> Musique
     </button>
     <button class="btn btn-sm"
-            [ngClass]="selectedCategory === 'SPORT' ? 'btn-danger' : 'btn-outline-danger'"
+            [ngClass]="selectedCategory === 'SPORT' ? 'btn-success' : 'btn-outline-success'"
             (click)="filterByCategory('SPORT')">
       <i class="bi bi-trophy"></i> Sport
     </button>
     <button class="btn btn-sm"
-            [ngClass]="selectedCategory === 'Festival' ? 'btn-success' : 'btn-outline-success'"
-            (click)="filterByCategory('FESTIVAL')">
-      <i class="bi bi-stars"></i> Festival
-    </button>
-    <button class="btn btn-sm"
             [ngClass]="selectedCategory === 'THEATRE' ? 'btn-warning' : 'btn-outline-warning'"
             (click)="filterByCategory('THEATRE')">
-      <i class="bi bi-masks-theater"></i> Théâtre
+      <i class="bi bi-mask"></i> Théâtre
     </button>
     <button class="btn btn-sm"
             [ngClass]="selectedCategory === 'CONFERENCE' ? 'btn-info' : 'btn-outline-info'"
             (click)="filterByCategory('CONFERENCE')">
       <i class="bi bi-mic"></i> Conférence
+    </button>
+    <button class="btn btn-sm"
+            [ngClass]="selectedCategory === 'FESTIVAL' ? 'btn-danger' : 'btn-outline-danger'"
+            (click)="filterByCategory('FESTIVAL')">
+      <i class="bi bi-stars"></i> Festival
+    </button>
+    <button class="btn btn-sm"
+            [ngClass]="selectedCategory === 'CINEMA' ? 'btn-secondary' : 'btn-outline-secondary'"
+            (click)="filterByCategory('CINEMA')">
+      <i class="bi bi-film"></i> Cinéma
     </button>
   </div>
 
@@ -66,7 +71,7 @@
             <label class="form-label">Catégorie</label>
             <select class="form-select" formControlName="category">
               <option [ngValue]="null">Toutes</option>
-              <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+              <option *ngFor="let cat of categories" [value]="cat.id">{{ cat.name }}</option>
             </select>
           </div>
           <div class="col-md-3">

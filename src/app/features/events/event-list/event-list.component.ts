@@ -5,6 +5,7 @@ import { ReactiveFormsModule, FormsModule, FormBuilder, FormGroup } from '@angul
 import { EventService, EventFilter } from '../services/event.service';
 import { Event } from '../../../core/models/event.model';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
+import { CATEGORIES } from '../../../core/constants/categories';
 
 @Component({
   selector: 'app-event-list',
@@ -28,7 +29,7 @@ export class EventListComponent implements OnInit {
   filterForm: FormGroup;
   showFilters = false;
 
-  categories = ['Concert', 'Sport', 'Théâtre', 'Conférence', 'Festival', 'Autre'];
+  categories = CATEGORIES;
 
   constructor(
     private eventService: EventService,
