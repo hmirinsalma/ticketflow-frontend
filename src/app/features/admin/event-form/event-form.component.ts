@@ -64,11 +64,16 @@ export class EventFormComponent implements OnInit, OnDestroy {
       imageUrl: ['']
     });
 
-    // Charger le brouillon sauvegardé si existe
-    const draft = localStorage.getItem('event_draft');
-    if (draft && !this.isEditMode) {
-      this.eventForm.patchValue(JSON.parse(draft));
-      this.autoSaveStatus = 'saved';
+    // Si mode édition, charger l'événement
+    if (this.isEditMode && this.eventId) {
+      this.loadEvent(this.eventId);
+    } else {
+      // Charger le brouillon sauvegardé si existe
+      const draft = localStorage.getItem('event_draft');
+      if (draft) {
+        this.eventForm.patchValue(JSON.parse(draft));
+        this.autoSaveStatus = 'saved';
+      }
     }
 
     // Prévisualisation image
@@ -82,6 +87,39 @@ export class EventFormComponent implements OnInit, OnDestroy {
     this.autoSaveInterval = setInterval(() => {
       this.autoSave();
     }, 30000);
+  }
+
+  loadEvent(eventId: number): void {
+    this.apiService.get<any>(`/events/${eventId}`).subscribe({
+      next: (event) => {
+        console.log('📥 Événement chargé:', event);
+        
+        // Formater la date pour datetime-local
+        let formattedDate = '';
+        if (event.startAt) {
+          const date = new Date(event.startAt);
+          formattedDate = date.toISOString().slice(0, 16);
+        }
+        
+        this.eventForm.patchValue({
+          title: event.title,
+          description: event.description || '',
+          category: event.category,
+          city: event.city,
+          startAt: formattedDate,
+          price: event.price,
+          capacity: event.capacity,
+          imageUrl: event.imageUrl || ''
+        });
+        
+        this.previewImage = event.imageUrl || '';
+      },
+      error: (err) => {
+        console.error('❌ Erreur chargement événement:', err);
+        alert('Erreur: Impossible de charger l\'événement');
+        this.router.navigate(['/admin/events']);
+      }
+    });
   }
 
   ngOnDestroy(): void {

@@ -217,23 +217,62 @@ export class AdminEventsComponent implements OnInit {
   }
 
   togglePublishStatus(event: Event): void {
-    // TODO: Appeler l'API pour changer le statut
-    if (event.published !== undefined) {
-      event.published = !event.published;
-      console.log(`Événement ${event.id} - Published: ${event.published}`);
+    if (!event.id) return;
+    
+    const newStatus = !event.published;
+    const action = newStatus ? 'publier' : 'dépublier';
+    
+    if (!confirm(`Voulez-vous vraiment ${action} cet événement ?`)) {
+      return;
     }
+    
+    // Appeler l'API pour mettre à jour le statut
+    this.apiService.put(`/events/${event.id}`, {
+      title: event.title,
+      description: event.description,
+      category: event.category,
+      city: event.location,
+      startAt: event.date,
+      price: event.price,
+      capacity: event.capacity,
+      imageUrl: event.imageUrl,
+      published: newStatus
+    }).subscribe({
+      next: () => {
+        event.published = newStatus;
+        console.log(`✅ Événement ${event.id} ${action} avec succès`);
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error(`❌ Erreur lors de ${action}:`, err);
+        alert(`Erreur: Impossible de ${action} l'événement`);
+      }
+    });
   }
 
   editEvent(eventId: number): void {
     console.log('Éditer événement:', eventId);
-    // TODO: Navigation vers page d'édition
+    this.router.navigate(['/admin/event-form', eventId]);
   }
 
   deleteEvent(eventId: number): void {
-    if (confirm('Êtes-vous sûr de vouloir supprimer cet événement ?')) {
-      console.log('Supprimer événement:', eventId);
-      // TODO: Appeler l'API pour supprimer
+    if (!confirm('⚠️ Êtes-vous sûr de vouloir supprimer cet événement ?\n\nCette action est irréversible !')) {
+      return;
     }
+    
+    this.apiService.delete(`/events/${eventId}`).subscribe({
+      next: () => {
+        console.log(`✅ Événement ${eventId} supprimé`);
+        // Retirer l'événement de la liste
+        this.allEvents = this.allEvents.filter(e => e.id !== eventId);
+        this.applyFilters();
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('❌ Erreur suppression:', err);
+        alert('Erreur: Impossible de supprimer l\'événement');
+      }
+    });
   }
 
   // Helpers
