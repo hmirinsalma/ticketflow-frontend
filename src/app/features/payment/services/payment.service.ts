@@ -31,6 +31,10 @@ export class PaymentService {
   createPayment(request: CreatePaymentRequest): Observable<Payment> {
     return this.http.post<Payment>(this.apiUrl, request);
   }
+  
+  completePayment(paymentId: number): Observable<Payment> {
+    return this.http.post<Payment>(`${this.apiUrl}/${paymentId}/complete`, {});
+  }
 
   getPaymentById(id: number): Observable<Payment> {
     return this.http.get<Payment>(`${this.apiUrl}/${id}`);
@@ -38,5 +42,11 @@ export class PaymentService {
 
   getPaymentByBookingId(bookingId: number): Observable<Payment> {
     return this.http.get<Payment>(`${this.apiUrl}/booking/${bookingId}`);
+  }
+  
+  downloadTicket(bookingId: number): Observable<Blob> {
+    return this.http.get(`http://localhost:8083/api/v1/tickets/${bookingId}`, {
+      responseType: 'blob'
+    });
   }
 }

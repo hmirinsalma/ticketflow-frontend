@@ -89,9 +89,23 @@ export class PaymentFormComponent implements OnInit {
 
     this.paymentService.createPayment(request).subscribe({
       next: (payment) => {
-        this.loading = false;
-        this.cdr.detectChanges();
-        this.router.navigate(['/payment/confirmation', payment.id]);
+        console.log('💳 Paiement créé:', payment);
+        // Compléter automatiquement le paiement (simulation)
+        this.paymentService.completePayment(payment.id).subscribe({
+          next: (completedPayment) => {
+            console.log('✅ Paiement complété:', completedPayment);
+            this.loading = false;
+            this.cdr.detectChanges();
+            // Rediriger vers la page de confirmation avec téléchargement de ticket
+            this.router.navigate(['/payment/success', this.bookingId]);
+          },
+          error: (err) => {
+            console.error('❌ Erreur completion paiement:', err);
+            this.error = 'Erreur lors de la finalisation du paiement.';
+            this.loading = false;
+            this.cdr.detectChanges();
+          }
+        });
       },
       error: (err) => {
         this.error = 'Erreur lors du paiement. Veuillez réessayer.';

@@ -48,11 +48,11 @@
       <tbody>
         <tr *ngFor="let booking of filteredBookings">
           <td><strong>#{{ booking.id }}</strong></td>
-          <td>{{ booking.customerName || 'Client #' + booking.customerId }}</td>
-          <td>{{ booking.eventTitle || 'Événement #' + booking.eventId }}</td>
-          <td>{{ booking.numberOfTickets }} tickets</td>
-          <td><strong>{{ formatPrice(booking.totalAmount) }}</strong></td>
-          <td>{{ formatDate(booking.bookingDate) }}</td>
+          <td>Client #{{ booking.customerId }}</td>
+          <td>Événement #{{ booking.eventId }}</td>
+          <td>{{ booking.quantity }} place(s)</td>
+          <td><strong>{{ booking.totalPrice }} MAD</strong></td>
+          <td>{{ formatDate(booking.createdAt) }}</td>
           <td>
             <span class="badge" [ngClass]="getStatusClass(booking.status)">
               {{ getStatusLabel(booking.status) }}

@@ -84,18 +84,18 @@ export class BookingsComponent implements OnInit {
 
   getStatusClass(status: string): string {
     const map: any = {
-      'CONFIRMED': 'badge-success',
-      'PENDING': 'badge-warning',
-      'CANCELLED': 'badge-danger'
+      'CONFIRMED': 'bg-success',
+      'PENDING_PAYMENT': 'bg-warning',
+      'CANCELLED': 'bg-danger'
     };
-    return map[status] || 'badge-secondary';
+    return map[status] || 'bg-secondary';
   }
 
   getStatusLabel(status: string): string {
     const map: any = {
-      'CONFIRMED': 'Confirmée',
-      'PENDING': 'En attente',
-      'CANCELLED': 'Annulée'
+      'CONFIRMED': '✅ Confirmée',
+      'PENDING_PAYMENT': '⏳ En attente de paiement',
+      'CANCELLED': '❌ Annulée'
     };
     return map[status] || status;
   }
