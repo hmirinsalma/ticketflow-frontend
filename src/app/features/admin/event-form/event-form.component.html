@@ -124,13 +124,52 @@
               </div>
             </div>
 
-            <!-- IMAGE URL -->
+            <!-- IMAGE UPLOAD -->
             <div class="mb-4">
-              <label class="form-label fw-bold">URL de l'image</label>
-              <input type="url" class="form-control"
-                     formControlName="imageUrl"
-                     placeholder="https://exemple.com/image.jpg">
-              <small class="text-muted">L'aperçu s'affiche automatiquement à droite</small>
+              <label class="form-label fw-bold">Image de l'événement</label>
+              
+              <!-- Upload de fichier -->
+              <div class="mb-3">
+                <div class="input-group">
+                  <input type="file" class="form-control" 
+                         #fileInput
+                         (change)="onFileSelected($event)"
+                         accept="image/*">
+                  <button class="btn btn-outline-primary" type="button" 
+                          (click)="uploadImage()"
+                          [disabled]="!selectedFile || uploading">
+                    <span *ngIf="!uploading">
+                      <i class="bi bi-cloud-upload"></i> Uploader
+                    </span>
+                    <span *ngIf="uploading">
+                      <span class="spinner-border spinner-border-sm me-1"></span> Upload...
+                    </span>
+                  </button>
+                </div>
+                <small class="text-muted">Format: JPG, PNG, GIF (max 5MB)</small>
+              </div>
+
+              <!-- OU URL manuelle -->
+              <div class="text-center mb-2">
+                <small class="text-muted">— OU —</small>
+              </div>
+              
+              <div>
+                <input type="url" class="form-control"
+                       formControlName="imageUrl"
+                       placeholder="https://exemple.com/image.jpg">
+                <small class="text-muted">URL d'une image externe</small>
+              </div>
+
+              <!-- Message de succès -->
+              <div class="alert alert-success mt-2" *ngIf="uploadSuccess">
+                <i class="bi bi-check-circle"></i> Image uploadée avec succès !
+              </div>
+              
+              <!-- Message d'erreur -->
+              <div class="alert alert-danger mt-2" *ngIf="uploadError">
+                <i class="bi bi-exclamation-triangle"></i> {{ uploadError }}
+              </div>
             </div>
 
             <!-- BOUTONS -->

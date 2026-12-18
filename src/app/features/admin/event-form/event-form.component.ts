@@ -1,7 +1,8 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
 import { CATEGORIES } from '../../../core/constants/categories';
 import { ApiService } from '../../../core/services/api.service';
 
@@ -22,6 +23,8 @@ function futureDateValidator(control: AbstractControl): ValidationErrors | null 
   styleUrls: ['./event-form.component.scss']
 })
 export class EventFormComponent implements OnInit, OnDestroy {
+  @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
+  
   eventForm!: FormGroup;
   isEditMode = false;
   eventId: number | null = null;
@@ -30,13 +33,20 @@ export class EventFormComponent implements OnInit, OnDestroy {
   lastSaved: Date | null = null;
   private autoSaveInterval: any;
 
+  // Upload d'image
+  selectedFile: File | null = null;
+  uploading = false;
+  uploadSuccess = false;
+  uploadError: string | null = null;
+
   categories = CATEGORIES;
 
   constructor(
     private fb: FormBuilder,
     private route: ActivatedRoute,
     private router: Router,
-    private apiService: ApiService
+    private apiService: ApiService,
+    private http: HttpClient
   ) {}
 
   ngOnInit(): void {
@@ -64,6 +74,8 @@ export class EventFormComponent implements OnInit, OnDestroy {
     // Prévisualisation image
     this.eventForm.get('imageUrl')?.valueChanges.subscribe(url => {
       this.previewImage = url || '';
+      this.uploadSuccess = false;
+      this.uploadError = null;
     });
 
     // Auto-save toutes les 30 secondes
@@ -76,6 +88,76 @@ export class EventFormComponent implements OnInit, OnDestroy {
     if (this.autoSaveInterval) {
       clearInterval(this.autoSaveInterval);
     }
+  }
+
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      const file = input.files[0];
+      
+      // Vérifier la taille (max 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        this.uploadError = 'L\'image est trop grande (max 5MB)';
+        this.selectedFile = null;
+        return;
+      }
+      
+      // Vérifier le type
+      if (!file.type.startsWith('image/')) {
+        this.uploadError = 'Le fichier doit être une image';
+        this.selectedFile = null;
+        return;
+      }
+      
+      this.selectedFile = file;
+      this.uploadError = null;
+      this.uploadSuccess = false;
+      
+      // Prévisualisation locale
+      const reader = new FileReader();
+      reader.onload = (e: any) => {
+        this.previewImage = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  uploadImage(): void {
+    if (!this.selectedFile) return;
+
+    this.uploading = true;
+    this.uploadError = null;
+    this.uploadSuccess = false;
+
+    const formData = new FormData();
+    formData.append('file', this.selectedFile);
+
+    this.http.post<{ imageUrl: string; filename: string }>('http://localhost:8082/api/v1/images/upload', formData)
+      .subscribe({
+        next: (response) => {
+          console.log('✅ Image uploadée:', response);
+          this.eventForm.patchValue({ imageUrl: response.imageUrl });
+          this.previewImage = response.imageUrl;
+          this.uploading = false;
+          this.uploadSuccess = true;
+          this.selectedFile = null;
+          
+          // Réinitialiser l'input file
+          if (this.fileInput) {
+            this.fileInput.nativeElement.value = '';
+          }
+          
+          // Masquer le message de succès après 3 secondes
+          setTimeout(() => {
+            this.uploadSuccess = false;
+          }, 3000);
+        },
+        error: (err) => {
+          console.error('❌ Erreur upload:', err);
+          this.uploadError = 'Erreur lors de l\'upload de l\'image';
+          this.uploading = false;
+        }
+      });
   }
 
   autoSave(): void {

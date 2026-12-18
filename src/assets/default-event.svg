@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+  <rect width="400" height="300" fill="#f8f9fa"/>
+  <circle cx="200" cy="120" r="40" fill="#dee2e6"/>
+  <rect x="140" y="180" width="120" height="80" rx="10" fill="#dee2e6"/>
+  <text x="200" y="280" font-family="Arial, sans-serif" font-size="16" fill="#6c757d" text-anchor="middle">TicketFlow</text>
+</svg>
