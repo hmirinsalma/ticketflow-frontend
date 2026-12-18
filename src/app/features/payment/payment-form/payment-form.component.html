@@ -17,12 +17,12 @@
               <h5>Récapitulatif</h5>
               <div class="d-flex justify-content-between">
                 <span>Réservation #{{ booking.id }}</span>
-                <strong>{{ booking.numberOfTickets }} ticket(s)</strong>
+                <strong>{{ booking.quantity }} ticket(s)</strong>
               </div>
               <hr>
               <div class="d-flex justify-content-between">
                 <h5>Total à payer:</h5>
-                <h5 class="text-primary">{{ booking.totalAmount }} MAD</h5>
+                <h5 class="text-primary">{{ booking.totalPrice || 0 }} MAD</h5>
               </div>
             </div>
           </div>
@@ -88,7 +88,7 @@
                   Traitement...
                 </span>
                 <span *ngIf="!loading">
-                  <i class="bi bi-lock"></i> Payer {{ booking?.totalAmount }} MAD
+                  <i class="bi bi-lock"></i> Payer {{ booking?.totalPrice }} MAD
                 </span>
               </button>
             </div>

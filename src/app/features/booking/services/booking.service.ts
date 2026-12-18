@@ -14,7 +14,7 @@ export interface CreateBookingRequest {
   providedIn: 'root'
 })
 export class BookingService {
-  private apiUrl = `${environment.apiUrl}/bookings`;
+  private apiUrl = 'http://localhost:8083/api/v1/bookings';
 
   constructor(private http: HttpClient) {}
 

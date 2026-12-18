@@ -33,24 +33,25 @@ export class EventService {
   constructor(private http: HttpClient, private cache: CacheService) {}
 
   getEvents(page = 0, size = 12, filter?: EventFilter): Observable<PageResponse<Event>> {
-    const cacheKey = `events_${page}_${size}_${JSON.stringify(filter)}`;
-    const cached = this.cache.get<PageResponse<Event>>(cacheKey);
-    if (cached) {
-      console.log('✅ Cache hit:', cacheKey);
-      return of(cached);
-    }
+    // CACHE DÉSACTIVÉ pour toujours avoir les dernières données
+    // const cacheKey = `events_${page}_${size}_${JSON.stringify(filter)}`;
+    // const cached = this.cache.get<PageResponse<Event>>(cacheKey);
+    // if (cached) {
+    //   console.log('✅ Cache hit:', cacheKey);
+    //   return of(cached);
+    // }
 
     let params = new HttpParams();
 
-    return this.http.get<PageResponse<EventBackendResponse>>(this.apiUrl, { params }).pipe(
+    return this.http.get<EventBackendResponse[]>(this.apiUrl, { params }).pipe(
       timeout(10000),
-      map(response => {
-        let adaptedEvents = EventAdapter.adaptList(response.content);
+      map(backendEvents => {
+        if (!Array.isArray(backendEvents)) {
+          backendEvents = [];
+        }
         
-        console.log('🔍 Filtre reçu:', filter);
-        console.log('📊 Total événements avant filtre:', adaptedEvents.length);
+        let adaptedEvents = EventAdapter.adaptList(backendEvents);
         
-        // Vérifier si un filtre est réellement actif
         const hasActiveFilter = filter && (
           (filter.category != null && filter.category.trim() !== '') ||
           (filter.location != null && filter.location.trim() !== '') ||
@@ -60,18 +61,26 @@ export class EventService {
           (filter.endDate != null && filter.endDate.trim() !== '')
         );
         
-        console.log('🎯 Filtre actif?', hasActiveFilter);
-        
-        // Filtrage côté client UNIQUEMENT si un filtre est actif
         if (hasActiveFilter) {
           adaptedEvents = adaptedEvents.filter(event => {
             let matches = true;
             
             if (filter.category && filter.category.trim() !== '') {
-              const eventCategory = (event.category || '').toLowerCase();
-              const filterCategory = filter.category.toLowerCase();
-              const categoryMatch = eventCategory.includes(filterCategory);
-              console.log(`Category: "${event.category}" includes "${filter.category}"? ${categoryMatch}`);
+              // Mapper les catégories françaises vers les IDs backend
+              const categoryMap: { [key: string]: string } = {
+                'concert': 'MUSIC',
+                'sport': 'SPORT',
+                'théâtre': 'THEATRE',
+                'conférence': 'CONFERENCE',
+                'festival': 'FESTIVAL',
+                'autre': 'OTHER'
+              };
+              
+              const filterCategoryLower = filter.category.toLowerCase();
+              const backendCategory = categoryMap[filterCategoryLower] || filter.category.toUpperCase();
+              const eventCategory = (event.category || '').toUpperCase();
+              const categoryMatch = eventCategory === backendCategory;
+              
               matches = matches && categoryMatch;
             }
             
@@ -79,7 +88,6 @@ export class EventService {
               const eventLocation = (event.location || '').toLowerCase();
               const filterLocation = filter.location.toLowerCase().trim();
               const locationMatch = eventLocation.includes(filterLocation);
-              console.log(`Location: "${event.location}" includes "${filter.location}"? ${locationMatch}`);
               matches = matches && locationMatch;
             }
             
@@ -107,8 +115,6 @@ export class EventService {
           });
         }
         
-        console.log('📊 Total événements après filtre:', adaptedEvents.length);
-        
         const start = page * size;
         const end = start + size;
         const paginatedEvents = adaptedEvents.slice(start, end);
@@ -120,8 +126,9 @@ export class EventService {
           size: size,
           number: page
         };
-      }),
-      tap(result => this.cache.set(cacheKey, result))
+      })
+      // CACHE DÉSACTIVÉ
+      // tap(result => this.cache.set(cacheKey, result))
     );
   }
 

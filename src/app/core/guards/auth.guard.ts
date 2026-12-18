@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { Router, CanActivateFn } from '@angular/router';
-import { AuthService } from '../services/auth.service';
+import { AuthService } from '../../features/auth/services/auth.service';
 
 /**
  * Guard pour protéger les routes nécessitant authentification
@@ -9,11 +9,22 @@ export const authGuard: CanActivateFn = (route, state) => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  if (authService.isAuthenticated()) {
+  const isLoggedIn = authService.isLoggedIn();
+  
+  // DEBUG: Afficher l'état de connexion
+  console.log('[AuthGuard] Vérification:', {
+    isLoggedIn,
+    user: authService.getCurrentUser(),
+    token: localStorage.getItem('ticketflow_token'),
+    url: state.url
+  });
+
+  if (isLoggedIn) {
     return true;
   }
 
   // Rediriger vers login en gardant l'URL de retour
+  console.warn('[AuthGuard] Redirection vers login - utilisateur non connecté');
   router.navigate(['/login'], {
     queryParams: { returnUrl: state.url }
   });
@@ -27,7 +38,7 @@ export const adminGuard: CanActivateFn = (route, state) => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  if (authService.isAuthenticated() && authService.hasRole('ADMIN')) {
+  if (authService.isLoggedIn() && authService.isAdmin()) {
     return true;
   }
 
@@ -42,7 +53,7 @@ export const guestGuard: CanActivateFn = (route, state) => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  if (!authService.isAuthenticated()) {
+  if (!authService.isLoggedIn()) {
     return true;
   }
 

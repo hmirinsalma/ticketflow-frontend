@@ -1,7 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { RouterModule, Router } from '@angular/router';
 import { ApiService } from '../../../core/services/api.service';
 import { Event } from '../../../core/models/event.model';
 import { EventAdapter, EventBackendResponse } from '../../../core/adapters/event.adapter';
@@ -43,27 +43,45 @@ export class AdminEventsComponent implements OnInit {
   // Expose Math pour le template
   Math = Math;
 
-  constructor(private apiService: ApiService) {}
+  constructor(
+    private apiService: ApiService, 
+    private router: Router,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
+    console.log('🚀 Admin Events ngOnInit');
     this.loadEvents();
   }
 
+  navigateToForm(): void {
+    this.router.navigate(['/admin/event-form']);
+  }
+
   loadEvents(): void {
+    console.log('📊 Chargement événements admin...');
     this.loading = true;
     this.error = '';
+    this.cdr.detectChanges();
     
-    this.apiService.get<EventBackendResponse[]>('/events')
+    this.apiService.get<EventBackendResponse[]>('/events/all')
       .subscribe({
         next: (backendEvents) => {
+          console.log('✅ Events admin reçus:', backendEvents.length);
           this.allEvents = EventAdapter.adaptList(backendEvents);
           this.applyFilters();
           this.loading = false;
+          this.cdr.detectChanges();
+          console.log('✅ Events affichés:', this.paginatedEvents.length);
         },
         error: (err) => {
-          console.error('Erreur chargement événements:', err);
+          console.error('❌ Erreur chargement événements:', err);
           this.error = 'Impossible de charger les événements';
           this.loading = false;
+          this.allEvents = [];
+          this.filteredEvents = [];
+          this.paginatedEvents = [];
+          this.cdr.detectChanges();
         }
       });
   }

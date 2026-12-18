@@ -5,7 +5,7 @@
       <i class="bi bi-calendar-event"></i>
       Gestion des Événements
     </h1>
-    <button class="btn btn-primary" routerLink="/admin/events/new">
+    <button class="btn btn-primary" routerLink="/admin/event-form" (click)="$event.preventDefault(); navigateToForm()">
       <i class="bi bi-plus-circle"></i>
       Nouvel Événement
     </button>
@@ -69,7 +69,6 @@
     </span>
   </div>
 
-  <!-- Loading -->
   <div class="loading-container" *ngIf="loading">
     <div class="spinner-border text-primary" role="status">
       <span class="visually-hidden">Chargement...</span>
@@ -84,6 +83,16 @@
     <button class="btn btn-sm btn-outline-danger ms-3" (click)="loadEvents()">
       Réessayer
     </button>
+  </div>
+
+  <!-- AUCUN ÉVÉNEMENT -->
+  <div class="empty-state" *ngIf="!loading && !error && paginatedEvents.length === 0">
+    <i class="bi bi-inbox"></i>
+    <h3>Aucun événement pour le moment</h3>
+    <p>Commencez par créer votre premier événement</p>
+    <a routerLink="/admin/event-form" class="btn btn-primary mt-3">
+      <i class="bi bi-plus-circle"></i> Créer un événement
+    </a>
   </div>
 
   <!-- Table des événements -->
@@ -172,16 +181,12 @@
   </div>
 
   <!-- Aucun résultat -->
-  <div class="no-results" *ngIf="!loading && !error && paginatedEvents.length === 0">
+  <div class="no-results" *ngIf="!loading && !error && filteredEvents.length > 0 && paginatedEvents.length === 0">
     <i class="bi bi-inbox"></i>
     <h3>Aucun événement trouvé</h3>
     <p *ngIf="searchQuery || statusFilter !== 'all'">
       Essayez de modifier vos filtres ou votre recherche
     </p>
-    <button class="btn btn-primary" routerLink="/admin/events/new">
-      <i class="bi bi-plus-circle"></i>
-      Créer le premier événement
-    </button>
   </div>
 
   <!-- Pagination -->

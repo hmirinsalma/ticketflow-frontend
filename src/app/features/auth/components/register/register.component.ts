@@ -25,7 +25,7 @@ export class RegisterComponent {
       firstName: ['', [Validators.required, Validators.minLength(2)]],
       lastName: ['', [Validators.required, Validators.minLength(2)]],
       email: ['', [Validators.required, Validators.email]],
-      phone: ['', [Validators.required, Validators.pattern(/^[0-9]{10}$/)]],
+      phone: ['', [Validators.required, Validators.minLength(10)]],
       password: ['', [Validators.required, Validators.minLength(6)]],
       confirmPassword: ['', [Validators.required]]
     }, {
@@ -55,14 +55,20 @@ export class RegisterComponent {
     const { firstName, lastName, email, phone, password } = this.registerForm.value;
 
     this.authService.register(firstName, lastName, email, phone, password).subscribe({
-      next: () => {
+      next: (response) => {
         this.loading = false;
         this.router.navigate(['/']);
       },
       error: (err) => {
-        this.error = 'Erreur lors de l\'inscription. Vérifiez vos informations.';
         this.loading = false;
-        console.error('Register error:', err);
+        // Afficher le message d'erreur du backend ou message par défaut
+        if (err.error && err.error.error) {
+          this.error = err.error.error;
+        } else if (err.status === 400) {
+          this.error = 'Erreur lors de l\'inscription. Vérifiez vos informations.';
+        } else {
+          this.error = 'Erreur de connexion. Veuillez réessayer.';
+        }
       }
     });
   }

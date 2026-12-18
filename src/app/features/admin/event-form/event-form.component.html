@@ -68,7 +68,7 @@
                         formControlName="category"
                         [class.is-invalid]="category?.invalid && category?.touched">
                   <option value="">Choisir...</option>
-                  <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+                  <option *ngFor="let cat of categories" [value]="cat.id">{{ cat.name }}</option>
                 </select>
                 <div class="invalid-feedback">La catégorie est requise.</div>
               </div>
@@ -160,10 +160,10 @@
         <div class="preview-card card border-0 shadow">
           <!-- IMAGE -->
           <div class="preview-img-container">
-            <img [src]="previewImage || 'assets/default-event.jpg'"
+            <img [src]="previewImage || 'assets/default-event.svg'"
                  class="card-img-top preview-img"
                  [alt]="previewData.title || 'Aperçu'"
-                 (error)="previewImage = 'assets/default-event.jpg'">
+                 (error)="previewImage = 'assets/default-event.svg'">
             <span class="badge preview-badge"
                   [ngClass]="previewData.category ? 'bg-primary' : 'bg-secondary'">
               {{ previewData.category || 'Catégorie' }}

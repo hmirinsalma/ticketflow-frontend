@@ -12,11 +12,11 @@ $light-gray: #a0aec0;
   margin-top: auto;
 
   .footer-main {
-    padding: 4rem 0 2rem;
+    padding: 2rem 0 1rem;
   }
 
   .footer-section {
-    margin-bottom: 2rem;
+    margin-bottom: 1rem;
   }
 
   .footer-brand {
@@ -137,7 +137,7 @@ $light-gray: #a0aec0;
 
   .footer-bottom {
     border-top: 1px solid rgba(255, 255, 255, 0.1);
-    padding: 1.5rem 0;
+    padding: 1rem 0;
 
     .footer-copyright {
       margin: 0;
@@ -181,7 +181,7 @@ $light-gray: #a0aec0;
 @media (max-width: 768px) {
   .footer {
     .footer-main {
-      padding: 3rem 0 1.5rem;
+      padding: 1.5rem 0 1rem;
     }
 
     .footer-section {

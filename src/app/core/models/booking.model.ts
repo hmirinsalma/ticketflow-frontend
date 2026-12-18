@@ -4,10 +4,7 @@ export interface Booking {
   eventId: number;
   eventName?: string;
   quantity: number;
-  numberOfTickets: number;
   totalPrice: number;
-  totalAmount: number;
-  bookingDate: string;
   status: BookingStatus;
   createdAt: string;
 }

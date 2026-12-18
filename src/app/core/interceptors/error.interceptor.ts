@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent, HttpErrorResponse } from '@angular/common/http';
-import { Observable, throwError } from 'rxjs';
+import { Observable, throwError, EMPTY } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { ToastService } from '../services/toast.service';
 
@@ -11,6 +11,13 @@ export class ErrorInterceptor implements HttpInterceptor {
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     return next.handle(request).pipe(
       catchError((error: HttpErrorResponse) => {
+        // Ne pas traiter les erreurs d'authentification (login/register)
+        // Le composant les gère lui-même - retourner l'erreur silencieusement
+        if (request.url.includes('/auth/login') || request.url.includes('/auth/register')) {
+          // Passer l'erreur sans aucun log ni toast
+          return throwError(() => error);
+        }
+
         let errorMessage = 'Une erreur est survenue';
 
         if (error.error instanceof ErrorEvent) {

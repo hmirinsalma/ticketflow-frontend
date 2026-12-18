@@ -4,6 +4,7 @@ import { RouterModule, Router } from '@angular/router';
 import { ApiService } from '../../../core/services/api.service';
 import { Event } from '../../../core/models/event.model';
 import { EventAdapter, EventBackendResponse } from '../../../core/adapters/event.adapter';
+import { CATEGORIES } from '../../../core/constants/categories';
 
 interface Category {
   name: string;
@@ -19,18 +20,15 @@ interface Category {
   standalone: true
 })
 export class HomePage implements OnInit {
-  popularEvents: Event[] = [];
+  topSellingEvents: Event[] = [];
   loading = false;
   error: string = '';
 
-  categories: Category[] = [
-    { name: 'Concert', value: 'MUSIC', icon: 'bi bi-music-note-beamed' },
-    { name: 'Sport', value: 'SPORT', icon: 'bi bi-trophy' },
-    { name: 'Théâtre', value: 'THEATRE', icon: 'bi bi-masks-theater' },
-    { name: 'Conférence', value: 'CONFERENCE', icon: 'bi bi-mic' },
-    { name: 'Festival', value: 'FESTIVAL', icon: 'bi bi-stars' },
-    { name: 'Autre', value: 'OTHER', icon: 'bi bi-three-dots' }
-  ];
+  categories = CATEGORIES.map(c => ({
+    name: c.name,
+    value: c.id,
+    icon: c.icon
+  }));
 
   constructor(
     private apiService: ApiService, 
@@ -39,38 +37,46 @@ export class HomePage implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.loadPopularEvents();
+    this.loadTopSellingEvents();
   }
 
-  loadPopularEvents(): void {
+  loadTopSellingEvents(): void {
     this.loading = true;
     this.error = '';
     
-    console.log('🔍 Chargement événements depuis:', `http://localhost:8082/api/v1/events`);
+    console.log('🔍 Chargement événements les plus vendus');
     
     this.apiService.get<EventBackendResponse[]>('/events')
       .subscribe({
         next: (backendEvents) => {
-          console.log('✅ Événements reçus (brut):', backendEvents);
+          console.log('✅ Événements reçus:', backendEvents);
           
-          // Vérifier si backendEvents est un tableau
           if (!Array.isArray(backendEvents)) {
-            console.error('❌ Les données reçues ne sont pas un tableau:', typeof backendEvents, backendEvents);
+            console.error('❌ Les données reçues ne sont pas un tableau');
             this.error = 'Format de données invalide reçu du serveur';
             this.loading = false;
             return;
           }
           
-          // Adapter les événements et prendre les 6 premiers
-          this.popularEvents = EventAdapter.adaptList(backendEvents).slice(0, 6);
-          console.log('✅ Événements adaptés:', this.popularEvents.length, this.popularEvents);
+          // Adapter les événements
+          const allEvents = EventAdapter.adaptList(backendEvents);
+          
+          // Calculer le nombre de places vendues (capacity - availableSeats)
+          allEvents.forEach(event => {
+            event.soldSeats = event.capacity - event.availableSeats;
+          });
+          
+          // Trier par nombre de places vendues (décroissant) et prendre les 3 premiers
+          this.topSellingEvents = allEvents
+            .sort((a, b) => (b.soldSeats || 0) - (a.soldSeats || 0))
+            .slice(0, 3);
+          
+          console.log('✅ Top 3 événements vendus:', this.topSellingEvents);
           this.loading = false;
           this.cdr.detectChanges();
         },
         error: (err) => {
           console.error('❌ Error loading events:', err);
-          console.error('❌ Error status:', err.status);
-          console.error('❌ Error message:', err.message);
           this.error = 'Impossible de charger les événements. Veuillez réessayer.';
           this.loading = false;
           this.cdr.detectChanges();
@@ -79,6 +85,7 @@ export class HomePage implements OnInit {
   }
 
   filterByCategory(category: string): void {
+    console.log('🎯 Clic sur catégorie:', category);
     // Naviguer vers la page événements avec le filtre de catégorie
     this.router.navigate(['/events'], { queryParams: { category: category } });
   }

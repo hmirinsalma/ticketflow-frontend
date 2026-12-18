@@ -2,6 +2,8 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { CATEGORIES } from '../../../core/constants/categories';
+import { ApiService } from '../../../core/services/api.service';
 
 // Validateur personnalisé : date au moins 24h dans le futur
 function futureDateValidator(control: AbstractControl): ValidationErrors | null {
@@ -28,12 +30,13 @@ export class EventFormComponent implements OnInit, OnDestroy {
   lastSaved: Date | null = null;
   private autoSaveInterval: any;
 
-  categories = ['MUSIC', 'SPORT', 'Festival', 'Théâtre', 'Conférence', 'Autre'];
+  categories = CATEGORIES;
 
   constructor(
     private fb: FormBuilder,
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    private apiService: ApiService
   ) {}
 
   ngOnInit(): void {
@@ -91,9 +94,50 @@ export class EventFormComponent implements OnInit, OnDestroy {
       this.eventForm.markAllAsTouched();
       return;
     }
-    console.log('Formulaire soumis:', this.eventForm.value);
-    localStorage.removeItem('event_draft');
-    this.router.navigate(['/admin']);
+
+    const formData = this.eventForm.value;
+    const eventPayload = {
+      title: formData.title,
+      description: formData.description,
+      category: formData.category,
+      city: formData.city,
+      startAt: formData.startAt,
+      price: formData.price,
+      capacity: formData.capacity,
+      availableSeats: formData.capacity,
+      imageUrl: formData.imageUrl || null,
+      published: true
+    };
+
+    console.log('📤 Envoi événement:', eventPayload);
+
+    if (this.isEditMode && this.eventId) {
+      // UPDATE
+      this.apiService.put(`/events/${this.eventId}`, eventPayload).subscribe({
+        next: (response) => {
+          console.log('✅ Événement modifié:', response);
+          localStorage.removeItem('event_draft');
+          this.router.navigate(['/admin/events']);
+        },
+        error: (err) => {
+          console.error('❌ Erreur modification:', err);
+          alert('Erreur lors de la modification de l\'événement');
+        }
+      });
+    } else {
+      // CREATE
+      this.apiService.post('/events', eventPayload).subscribe({
+        next: (response) => {
+          console.log('✅ Événement créé:', response);
+          localStorage.removeItem('event_draft');
+          this.router.navigate(['/admin/events']);
+        },
+        error: (err) => {
+          console.error('❌ Erreur création:', err);
+          alert('Erreur lors de la création de l\'événement');
+        }
+      });
+    }
   }
 
   duplicate(): void {

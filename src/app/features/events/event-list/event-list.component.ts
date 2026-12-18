@@ -1,16 +1,15 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { ReactiveFormsModule, FormsModule, FormBuilder, FormGroup } from '@angular/forms';
 import { EventService, EventFilter } from '../services/event.service';
 import { Event } from '../../../core/models/event.model';
-import { EventCardComponent } from '../../../shared/components/event-card/event-card.component';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 
 @Component({
   selector: 'app-event-list',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, EventCardComponent, LoadingSpinnerComponent],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, LoadingSpinnerComponent],
   templateUrl: './event-list.component.html',
   styleUrls: ['./event-list.component.scss']
 })
@@ -34,6 +33,7 @@ export class EventListComponent implements OnInit {
   constructor(
     private eventService: EventService,
     private router: Router,
+    private route: ActivatedRoute,
     private fb: FormBuilder,
     private cdr: ChangeDetectorRef
   ) {
@@ -48,7 +48,33 @@ export class EventListComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.loadEvents();
+    // Lire le paramètre category depuis l'URL
+    this.route.queryParams.subscribe(params => {
+      if (params['category']) {
+        const category = params['category'];
+        console.log('📂 Catégorie depuis URL:', category);
+        
+        // Le paramètre est déjà au format backend (MUSIC, SPORT, etc.)
+        // On doit le convertir vers le format français pour le formulaire
+        const categoryMap: { [key: string]: string } = {
+          'MUSIC': 'Concert',
+          'SPORT': 'Sport',
+          'THEATRE': 'Théâtre',
+          'CONFERENCE': 'Conférence',
+          'FESTIVAL': 'Festival',
+          'CINEMA': 'Cinéma',
+          'OTHER': 'Autre'
+        };
+        
+        const mappedCategory = categoryMap[category.toUpperCase()] || category;
+        console.log('📂 Catégorie mappée pour le filtre:', mappedCategory);
+        
+        this.filterForm.patchValue({ category: mappedCategory });
+        this.selectedCategory = mappedCategory;
+      }
+      
+      this.loadEvents();
+    });
   }
 
   loadEvents(): void {
@@ -66,11 +92,8 @@ export class EventListComponent implements OnInit {
       maxPrice: (rawFilter.maxPrice !== null && rawFilter.maxPrice !== undefined && rawFilter.maxPrice !== '') ? rawFilter.maxPrice : null
     };
 
-    console.log('🧹 Filtre nettoyé:', cleanFilter);
-
     this.eventService.getEvents(this.currentPage, this.pageSize, cleanFilter).subscribe({
       next: (response) => {
-        console.log('✅ Events loaded:', response);
         this.events = response.content;
         this.totalPages = response.totalPages;
         this.totalElements = response.totalElements;
@@ -82,9 +105,6 @@ export class EventListComponent implements OnInit {
         this.error = 'Erreur lors du chargement des événements';
         this.loading = false;
         this.cdr.detectChanges();
-      },
-      complete: () => {
-        console.log('🏁 Request complete');
       }
     });
   }
@@ -123,13 +143,18 @@ export class EventListComponent implements OnInit {
 
   get sortedEvents(): Event[] {
     let copy = [...this.events];
+    
+    // Filtre simple par catégorie
     if (this.selectedCategory) {
       copy = copy.filter(e => (e.category || '').toUpperCase() === this.selectedCategory!.toUpperCase());
     }
-    if (this.sortBy === 'price_asc') return copy.sort((a, b) => a.price - b.price);
-    if (this.sortBy === 'price_desc') return copy.sort((a, b) => b.price - a.price);
-    if (this.sortBy === 'date_asc') return copy.sort((a, b) => new Date(a.date || a.startAt || '').getTime() - new Date(b.date || b.startAt || '').getTime());
-    if (this.sortBy === 'date_desc') return copy.sort((a, b) => new Date(b.date || b.startAt || '').getTime() - new Date(a.date || a.startAt || '').getTime());
+    
+    // Tri simple
+    if (this.sortBy === 'price_asc') copy.sort((a, b) => a.price - b.price);
+    if (this.sortBy === 'price_desc') copy.sort((a, b) => b.price - a.price);
+    if (this.sortBy === 'date_asc') copy.sort((a, b) => new Date(a.date || a.startAt || '').getTime() - new Date(b.date || b.startAt || '').getTime());
+    if (this.sortBy === 'date_desc') copy.sort((a, b) => new Date(b.date || b.startAt || '').getTime() - new Date(a.date || a.startAt || '').getTime());
+    
     return copy;
   }
 

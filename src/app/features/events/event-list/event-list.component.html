@@ -42,17 +42,17 @@
     </button>
     <button class="btn btn-sm"
             [ngClass]="selectedCategory === 'Festival' ? 'btn-success' : 'btn-outline-success'"
-            (click)="filterByCategory('Festival')">
+            (click)="filterByCategory('FESTIVAL')">
       <i class="bi bi-stars"></i> Festival
     </button>
     <button class="btn btn-sm"
-            [ngClass]="selectedCategory === 'Théâtre' ? 'btn-warning' : 'btn-outline-warning'"
-            (click)="filterByCategory('Théâtre')">
+            [ngClass]="selectedCategory === 'THEATRE' ? 'btn-warning' : 'btn-outline-warning'"
+            (click)="filterByCategory('THEATRE')">
       <i class="bi bi-masks-theater"></i> Théâtre
     </button>
     <button class="btn btn-sm"
-            [ngClass]="selectedCategory === 'Conférence' ? 'btn-info' : 'btn-outline-info'"
-            (click)="filterByCategory('Conférence')">
+            [ngClass]="selectedCategory === 'CONFERENCE' ? 'btn-info' : 'btn-outline-info'"
+            (click)="filterByCategory('CONFERENCE')">
       <i class="bi bi-mic"></i> Conférence
     </button>
   </div>
@@ -115,7 +115,7 @@
     <div class="col" *ngFor="let event of sortedEvents">
       <div class="card h-100 event-card shadow-sm border-0" (click)="onViewDetails(event.id)" style="cursor:pointer">
         <div class="position-relative">
-          <img [src]="event.imageUrl || 'assets/default-event.jpg'"
+          <img [src]="event.imageUrl || 'assets/default-event.svg'"
                class="card-img-top"
                style="height: 200px; object-fit: cover;"
                [alt]="event.title">

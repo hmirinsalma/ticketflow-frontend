@@ -240,6 +240,16 @@ $light-color: #f7fafc;
         text-transform: uppercase;
         backdrop-filter: blur(10px);
 
+        &.badge-bestseller {
+          background: linear-gradient(135deg, #f56565 0%, #ed8936 100%);
+          box-shadow: 0 4px 15px rgba(245, 101, 101, 0.4);
+          animation: pulse 2s infinite;
+          
+          i {
+            margin-right: 0.3rem;
+          }
+        }
+
         &.badge-music { background: rgba(102, 126, 234, 0.9); }
         &.badge-sport { background: rgba(72, 187, 120, 0.9); }
         &.badge-theatre { background: rgba(237, 137, 54, 0.9); }
@@ -383,4 +393,10 @@ $light-color: #f7fafc;
   .section-title {
     font-size: 2rem !important;
   }
+}
+
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
 }

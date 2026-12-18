@@ -24,7 +24,7 @@ export interface CreatePaymentRequest {
   providedIn: 'root'
 })
 export class PaymentService {
-  private apiUrl = `${environment.apiUrl}/payments`;
+  private apiUrl = 'http://localhost:8084/api/v1/payments';
 
   constructor(private http: HttpClient) {}
 

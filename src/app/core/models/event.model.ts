@@ -10,6 +10,7 @@ export interface Event {
   price: number;
   capacity: number;
   availableSeats: number;
+  soldSeats?: number;
   totalTickets?: number;
   availableTickets?: number;
   imageUrl?: string;

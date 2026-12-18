@@ -1,0 +1,193 @@
+<div class="dashboard-container">
+  <!-- Header -->
+  <div class="dashboard-header">
+    <div>
+      <h1 class="dashboard-title">
+        <i class="bi bi-speedometer2"></i>
+        Tableau de Bord
+      </h1>
+      <p class="dashboard-subtitle">Vue d'ensemble de votre plateforme TicketFlow</p>
+    </div>
+    <div class="quick-actions">
+      <button class="btn btn-primary" routerLink="/admin/event-form">
+        <i class="bi bi-plus-circle"></i>
+        Nouvel Événement
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-container" *ngIf="loading">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+    <p>Chargement du tableau de bord...</p>
+  </div>
+
+  <!-- Dashboard Content -->
+  <div class="dashboard-content" *ngIf="!loading">
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <!-- Total Events -->
+      <div class="stat-card stat-primary">
+        <div class="stat-icon">
+          <i class="bi bi-calendar-event"></i>
+        </div>
+        <div class="stat-details">
+          <h3 class="stat-value">{{ stats.totalEvents }}</h3>
+          <p class="stat-label">Événements</p>
+          <div class="stat-breakdown">
+            <span class="badge badge-success">{{ stats.publishedEvents }} publiés</span>
+            <span class="badge badge-warning">{{ stats.draftEvents }} brouillons</span>
+          </div>
+        </div>
+        <a routerLink="/admin/events" class="stat-link">
+          Voir tout <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+
+      <!-- Total Customers -->
+      <div class="stat-card stat-info">
+        <div class="stat-icon">
+          <i class="bi bi-people"></i>
+        </div>
+        <div class="stat-details">
+          <h3 class="stat-value">{{ stats.totalCustomers }}</h3>
+          <p class="stat-label">Clients</p>
+          <p class="stat-subtext">Utilisateurs inscrits</p>
+        </div>
+        <a routerLink="/admin/customers" class="stat-link">
+          Gérer <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+
+      <!-- Total Bookings -->
+      <div class="stat-card stat-success">
+        <div class="stat-icon">
+          <i class="bi bi-bookmark-check"></i>
+        </div>
+        <div class="stat-details">
+          <h3 class="stat-value">{{ stats.totalBookings }}</h3>
+          <p class="stat-label">Réservations</p>
+          <p class="stat-subtext">Toutes les réservations</p>
+        </div>
+        <a routerLink="/admin/bookings" class="stat-link">
+          Voir tout <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+
+      <!-- Total Revenue -->
+      <div class="stat-card stat-warning">
+        <div class="stat-icon">
+          <i class="bi bi-cash-coin"></i>
+        </div>
+        <div class="stat-details">
+          <h3 class="stat-value">{{ formatPrice(stats.totalRevenue) }}</h3>
+          <p class="stat-label">Revenus</p>
+          <p class="stat-subtext">Chiffre d'affaires total</p>
+        </div>
+        <a routerLink="/admin/bookings" class="stat-link">
+          Détails <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- Two Column Layout -->
+    <div class="dashboard-grid">
+      <!-- Recent Bookings -->
+      <div class="dashboard-card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <i class="bi bi-clock-history"></i>
+            Réservations Récentes
+          </h2>
+          <a routerLink="/admin/bookings" class="card-link">Voir tout</a>
+        </div>
+        <div class="card-body">
+          <div class="bookings-list" *ngIf="stats.recentBookings.length > 0">
+            <div class="booking-item" *ngFor="let booking of stats.recentBookings">
+              <div class="booking-info">
+                <h4 class="booking-id">#{{ booking.id }}</h4>
+                <p class="booking-customer">{{ booking.customerName || 'Client #' + booking.customerId }}</p>
+                <p class="booking-date">{{ formatDate(booking.bookingDate) }}</p>
+              </div>
+              <div class="booking-details">
+                <span class="booking-tickets">{{ booking.numberOfTickets }} tickets</span>
+                <span class="booking-amount">{{ formatPrice(booking.totalAmount) }}</span>
+                <span class="badge" [ngClass]="getBookingStatusClass(booking.status)">
+                  {{ booking.status }}
+                </span>
+              </div>
+            </div>
+          </div>
+          <div class="empty-state" *ngIf="stats.recentBookings.length === 0">
+            <i class="bi bi-inbox"></i>
+            <p>Aucune réservation récente</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Popular Events -->
+      <div class="dashboard-card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <i class="bi bi-graph-up-arrow"></i>
+            Événements Populaires
+          </h2>
+          <a routerLink="/admin/events" class="card-link">Voir tout</a>
+        </div>
+        <div class="card-body">
+          <div class="events-list" *ngIf="stats.popularEvents.length > 0">
+            <div class="event-item" *ngFor="let event of stats.popularEvents">
+              <div class="event-info">
+                <h4 class="event-title">{{ event.title }}</h4>
+                <p class="event-date">
+                  <i class="bi bi-calendar"></i>
+                  {{ formatDate(event.startAt) }}
+                </p>
+              </div>
+              <div class="event-stats">
+                <div class="occupancy-bar">
+                  <div class="occupancy-fill" 
+                       [style.width.%]="calculateOccupancyRate(event)">
+                  </div>
+                </div>
+                <p class="occupancy-text">
+                  {{ event.capacity - event.availableSeats }} / {{ event.capacity }}
+                  <span class="occupancy-percent">({{ calculateOccupancyRate(event) }}%)</span>
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="empty-state" *ngIf="stats.popularEvents.length === 0">
+            <i class="bi bi-inbox"></i>
+            <p>Aucun événement disponible</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="quick-links-section">
+      <h2 class="section-title">Actions Rapides</h2>
+      <div class="quick-links-grid">
+        <a routerLink="/admin/events" class="quick-link-card">
+          <i class="bi bi-calendar-event"></i>
+          <span>Gérer Événements</span>
+        </a>
+        <a routerLink="/admin/event-form" class="quick-link-card">
+          <i class="bi bi-plus-circle"></i>
+          <span>Créer Événement</span>
+        </a>
+        <a routerLink="/admin/customers" class="quick-link-card">
+          <i class="bi bi-people"></i>
+          <span>Gérer Clients</span>
+        </a>
+        <a routerLink="/admin/bookings" class="quick-link-card">
+          <i class="bi bi-bookmark-check"></i>
+          <span>Gérer Réservations</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>

@@ -153,3 +153,66 @@ $secondary-color: #764ba2;
     background: rgba(255, 255, 255, 0.95);
   }
 }
+
+// ===================================
+// ADMIN NAVBAR SPECIFIC STYLES
+// ===================================
+.navbar.admin-navbar {
+  &.bg-gradient {
+    background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%) !important;
+  }
+
+  .navbar-brand {
+    i {
+      color: #fbbf24;
+    }
+    
+    .brand-text {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+  }
+
+  .nav-link {
+    &:hover {
+      background: rgba(251, 191, 36, 0.1);
+    }
+
+    &.active {
+      background: rgba(251, 191, 36, 0.2);
+      border-left: 3px solid #fbbf24;
+    }
+  }
+
+  .admin-profile {
+    background: rgba(251, 191, 36, 0.1);
+    border: 1px solid rgba(251, 191, 36, 0.3);
+  }
+}
+
+.dropdown-header {
+  padding: 0.75rem 1rem;
+  
+  strong {
+    font-size: 1rem;
+    color: #2d3748;
+  }
+  
+  small {
+    font-size: 0.85rem;
+  }
+}
+
+.btn-primary.btn-sm {
+  border-radius: 20px;
+  font-weight: 600;
+  padding: 0.5rem 1.5rem;
+  transition: all 0.3s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+  }
+}

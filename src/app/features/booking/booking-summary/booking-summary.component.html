@@ -30,15 +30,15 @@
             </div>
             <div class="row mb-3">
               <div class="col-6"><strong>Date de réservation:</strong></div>
-              <div class="col-6">{{ booking.bookingDate | date:'dd/MM/yyyy HH:mm' }}</div>
+              <div class="col-6">{{ booking.createdAt | date:'dd/MM/yyyy HH:mm' }}</div>
             </div>
             <div class="row mb-3">
               <div class="col-6"><strong>Nombre de tickets:</strong></div>
-              <div class="col-6">{{ booking.numberOfTickets }}</div>
+              <div class="col-6">{{ booking.quantity }}</div>
             </div>
             <div class="row mb-3">
               <div class="col-6"><strong>Montant total:</strong></div>
-              <div class="col-6"><h5 class="text-primary mb-0">{{ booking.totalAmount }} MAD</h5></div>
+              <div class="col-6"><h5 class="text-primary mb-0">{{ booking.totalPrice }} MAD</h5></div>
             </div>
             <div class="row">
               <div class="col-6"><strong>Statut:</strong></div>

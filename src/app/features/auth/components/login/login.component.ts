@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { ChangeDetectorRef } from '@angular/core';
 
 @Component({
   selector: 'app-login',
@@ -19,7 +20,8 @@ export class LoginComponent {
   constructor(
     private fb: FormBuilder,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private cdr: ChangeDetectorRef
   ) {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
@@ -34,18 +36,49 @@ export class LoginComponent {
 
     this.loading = true;
     this.error = null;
+    this.cdr.detectChanges();
 
     const { email, password } = this.loginForm.value;
 
     this.authService.login(email, password).subscribe({
-      next: () => {
+      next: (response: any) => {
+        console.log('📥 Réponse login reçue:', response);
         this.loading = false;
-        this.router.navigate(['/']);
+        
+        // Vérifier si la réponse indique un échec (mot de passe incorrect, etc.)
+        if (response.success === false) {
+          console.log('❌ Échec login:', response.code);
+          // Afficher le message d'erreur approprié
+          switch (response.code) {
+            case 'ACCOUNT_NOT_FOUND':
+              this.error = 'Aucun compte associé à cette adresse email. Veuillez vous inscrire.';
+              break;
+            case 'INVALID_CREDENTIALS':
+              this.error = 'Mot de passe incorrect.';
+              break;
+            case 'SERVER_ERROR':
+              this.error = 'Erreur serveur. Veuillez réessayer.';
+              break;
+            default:
+              this.error = response.message || 'Erreur de connexion.';
+          }
+          this.cdr.detectChanges();
+          return;
+        }
+        
+        console.log('✅ Login réussi, redirection...');
+        // Connexion réussie - redirection selon le rôle
+        if (response.role === 'ADMIN') {
+          this.router.navigate(['/admin/dashboard']);
+        } else {
+          this.router.navigate(['/']);
+        }
       },
       error: (err) => {
-        this.error = 'Email ou mot de passe incorrect';
+        console.error('❌ Erreur HTTP login:', err);
         this.loading = false;
-        console.error('Login error:', err);
+        this.error = 'Impossible de contacter le serveur. Vérifiez que le backend est démarré.';
+        this.cdr.detectChanges();
       }
     });
   }

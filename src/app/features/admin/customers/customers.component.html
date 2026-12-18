@@ -1,0 +1,50 @@
+<div class="admin-container">
+  <div class="page-header">
+    <h1><i class="bi bi-people"></i> Gestion des Clients</h1>
+    <p>{{ filteredCustomers.length }} client(s) enregistré(s)</p>
+  </div>
+
+  <div class="search-bar">
+    <i class="bi bi-search"></i>
+    <input 
+      type="text" 
+      class="form-control" 
+      placeholder="Rechercher par nom, prénom ou email..."
+      [(ngModel)]="searchQuery"
+      (ngModelChange)="onSearchChange()"
+    />
+  </div>
+
+  <div class="loading-container" *ngIf="loading">
+    <div class="spinner-border text-primary"></div>
+    <p>Chargement des clients...</p>
+  </div>
+
+  <div class="table-container" *ngIf="!loading && filteredCustomers.length > 0">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nom Complet</th>
+          <th>Email</th>
+          <th>Téléphone</th>
+          <th>Date d'inscription</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let customer of filteredCustomers">
+          <td>#{{ customer.id }}</td>
+          <td>{{ customer.firstName }} {{ customer.lastName }}</td>
+          <td>{{ customer.email }}</td>
+          <td>{{ customer.phone || 'N/A' }}</td>
+          <td>{{ formatDate(customer.createdAt) }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="empty-state" *ngIf="!loading && filteredCustomers.length === 0">
+    <i class="bi bi-inbox"></i>
+    <p>Aucun client enregistré pour le moment</p>
+  </div>
+</div>

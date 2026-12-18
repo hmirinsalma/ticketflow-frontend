@@ -16,18 +16,7 @@ export class AuthService {
 
   constructor(private http: HttpClient) {
     const storedUser = localStorage.getItem(this.USER_KEY);
-    
-    // 🔧 MOCK USER TEMPORAIRE - Pour tester sans sécurité
-    const mockUser: User = {
-      id: 1,
-      email: 'test@ticketflow.com',
-      firstName: 'Test',
-      lastName: 'User',
-      role: UserRole.CLIENT
-    };
-    
-    // Si pas d'utilisateur stocké, utiliser le mock
-    const initialUser = storedUser ? JSON.parse(storedUser) : mockUser;
+    const initialUser = storedUser ? JSON.parse(storedUser) : null;
     
     this.currentUserSubject = new BehaviorSubject<User | null>(initialUser);
     this.currentUser = this.currentUserSubject.asObservable();
@@ -80,5 +69,9 @@ export class AuthService {
 
   hasRole(role: string): boolean {
     return this.currentUserValue?.role === role;
+  }
+
+  isAdmin(): boolean {
+    return this.hasRole('ADMIN');
   }
 }
