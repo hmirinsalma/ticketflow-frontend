@@ -169,7 +169,7 @@ export class EventFormComponent implements OnInit, OnDestroy {
     const formData = new FormData();
     formData.append('file', this.selectedFile);
 
-    this.http.post<{ imageUrl: string; filename: string }>(`${environment.apiUrl}/images/upload`, formData)
+    this.http.post<{ imageUrl: string; filename: string }>(`http://localhost:8082/api/v1/images/upload`, formData)
       .subscribe({
         next: (response) => {
           console.log('✅ Image uploadée:', response);
