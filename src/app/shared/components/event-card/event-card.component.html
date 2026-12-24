@@ -1,5 +1,5 @@
 <div class="card event-card h-100">
-  <img [src]="event.imageUrl || 'assets/default-event.svg'"
+  <img [src]="event.imageUrl | imageUrl"
        class="card-img-top"
        [alt]="event.title">
 
