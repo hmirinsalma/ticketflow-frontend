@@ -59,15 +59,54 @@ export class EventService {
     if (filter?.startDate?.trim()) params = params.set('startDate', `${filter.startDate}T00:00:00`);
     if (filter?.endDate?.trim()) params = params.set('endDate', `${filter.endDate}T23:59:59`);
 
-    return this.http.get<PageResponse<EventBackendResponse>>(`${this.apiUrl}/paged`, { params }).pipe(
+    // Utiliser /events au lieu de /paged et filtrer côté client
+    return this.http.get<EventBackendResponse[]>(`${this.apiUrl}`, { params }).pipe(
       timeout(10000),
-      map(res => ({
-        content: EventAdapter.adaptList(res.content || []),
-        totalElements: res.totalElements ?? 0,
-        totalPages: res.totalPages ?? 0,
-        size: res.size ?? size,
-        number: res.number ?? page
-      }))
+      map(backendEvents => {
+        let events = EventAdapter.adaptList(backendEvents || []);
+        
+        // Filtrer côté client
+        if (filter?.category?.trim()) {
+          const categoryMap: Record<string, string> = {
+            concert: 'MUSIC',
+            sport: 'SPORT',
+            'théâtre': 'THEATRE',
+            theatre: 'THEATRE',
+            'conférence': 'CONFERENCE',
+            conference: 'CONFERENCE',
+            festival: 'FESTIVAL',
+            'cinéma': 'CINEMA',
+            cinema: 'CINEMA',
+            autre: 'OTHER'
+          };
+          const backendCat = categoryMap[filter.category.toLowerCase()] || filter.category.toUpperCase();
+          events = events.filter(e => e.category === backendCat);
+        }
+        if (filter?.location?.trim()) {
+          events = events.filter(e => e.city?.toLowerCase().includes(filter.location!.toLowerCase()));
+        }
+        if (filter?.minPrice != null) {
+          events = events.filter(e => e.price >= filter.minPrice!);
+        }
+        if (filter?.maxPrice != null) {
+          events = events.filter(e => e.price <= filter.maxPrice!);
+        }
+        
+        // Pagination manuelle
+        const totalElements = events.length;
+        const totalPages = Math.ceil(totalElements / size);
+        const start = page * size;
+        const end = start + size;
+        const content = events.slice(start, end);
+        
+        return {
+          content,
+          totalElements,
+          totalPages,
+          size,
+          number: page
+        };
+      })
     );
   }
 
