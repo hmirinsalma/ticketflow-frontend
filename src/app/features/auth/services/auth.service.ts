@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, BehaviorSubject } from 'rxjs';
 import { tap } from 'rxjs/operators';
-import { Router } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 
 export interface AuthResponse {
@@ -15,86 +14,119 @@ export interface AuthResponse {
   token: string;
 }
 
+export interface ProfileData {
+  id: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  role: string;
+  createdAt?: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
-  private apiUrl = `${environment.apiUrl}/auth`;
+  private readonly apiUrl = `${environment.apiUrl}/auth`;
+  private readonly USER_KEY = 'ticketflow_user';
+  private readonly TOKEN_KEY = 'ticketflow_token';
+
   private currentUserSubject = new BehaviorSubject<AuthResponse | null>(this.getUserFromStorage());
   public currentUser$ = this.currentUserSubject.asObservable();
 
-  constructor(private http: HttpClient, private router: Router) {}
+  constructor(private http: HttpClient) {}
 
   register(firstName: string, lastName: string, email: string, phone: string, password: string): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`http://localhost:8081/api/v1/auth/register`, {
+    return this.http.post<AuthResponse>(`${this.apiUrl}/register`, {
       firstName, lastName, email, phone, password
     }).pipe(
       tap(response => {
-        this.setUser(response);
-      })
-    );
-  }
-
-  login(email: string, password: string): Observable<any> {
-    return this.http.post<any>(`http://localhost:8081/api/v1/auth/login`, {
-      email, password
-    }).pipe(
-      tap(response => {
-        // Sauvegarder l'utilisateur uniquement si success !== false
-        if (response.success !== false && response.token) {
+        if (response?.token) {
           this.setUser(response);
         }
       })
     );
   }
 
+  login(email: string, password: string): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.apiUrl}/login`, {
+      email, password
+    }).pipe(
+      tap(response => {
+        if (response?.token) {
+          this.setUser(response);
+        }
+      })
+    );
+  }
+
+  getProfile(id: number): Observable<ProfileData> {
+    return this.http.get<ProfileData>(`${this.apiUrl}/profile/${id}`);
+  }
+
+  updateProfile(id: number, payload: { firstName: string; lastName: string; phone: string }): Observable<ProfileData> {
+    return this.http.put<ProfileData>(`${this.apiUrl}/profile/${id}`, payload).pipe(
+      tap(updated => {
+        const current = this.getUserFromStorage();
+        if (current) {
+          this.setUser({
+            ...current,
+            firstName: updated.firstName,
+            lastName: updated.lastName,
+            phone: updated.phone
+          });
+        }
+      })
+    );
+  }
+
   logout(): void {
-    localStorage.removeItem('ticketflow_user');
-    localStorage.removeItem('ticketflow_token'); // Supprimer aussi le token
+    localStorage.removeItem(this.USER_KEY);
+    localStorage.removeItem(this.TOKEN_KEY);
     this.currentUserSubject.next(null);
   }
 
   getCurrentUser(): AuthResponse | null {
-    // TOUJOURS lire depuis localStorage pour éviter les problèmes de cache
     const user = this.getUserFromStorage();
-    if (user) {
-      // Mettre à jour le subject si nécessaire
-      if (this.currentUserSubject.value?.id !== user.id) {
-        this.currentUserSubject.next(user);
-      }
+    if (user && this.currentUserSubject.value?.id !== user.id) {
+      this.currentUserSubject.next(user);
     }
     return user;
   }
 
   isLoggedIn(): boolean {
-    // Vérifier directement dans localStorage
-    const user = localStorage.getItem('ticketflow_user');
-    const token = localStorage.getItem('ticketflow_token');
-    return !!(user && token);
+    return !!(localStorage.getItem(this.USER_KEY) && localStorage.getItem(this.TOKEN_KEY));
+  }
+
+  isAuthenticated(): boolean {
+    return this.isLoggedIn();
   }
 
   isAdmin(): boolean {
-    const user = this.getCurrentUser();
-    return user?.role === 'ADMIN';
+    return this.hasRole('ADMIN');
   }
 
   hasRole(role: string): boolean {
-    const user = this.getCurrentUser();
-    return user?.role === role;
+    return this.getCurrentUser()?.role === role;
   }
 
   getToken(): string | null {
-    return this.getCurrentUser()?.token || null;
+    return localStorage.getItem(this.TOKEN_KEY) || this.getCurrentUser()?.token || null;
   }
 
   private setUser(user: AuthResponse): void {
-    localStorage.setItem('ticketflow_user', JSON.stringify(user));
-    localStorage.setItem('ticketflow_token', user.token); // Sauvegarder aussi le token
+    localStorage.setItem(this.USER_KEY, JSON.stringify(user));
+    localStorage.setItem(this.TOKEN_KEY, user.token);
     this.currentUserSubject.next(user);
   }
 
   private getUserFromStorage(): AuthResponse | null {
-    const user = localStorage.getItem('ticketflow_user');
-    return user ? JSON.parse(user) : null;
+    try {
+      const raw = localStorage.getItem(this.USER_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
   }
 }

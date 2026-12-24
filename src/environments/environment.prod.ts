@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://api.ticketflow.com/api/v1'
+  apiUrl: '/api/v1'
 };

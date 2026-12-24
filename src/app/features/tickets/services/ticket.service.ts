@@ -9,24 +9,32 @@ export interface Ticket {
   customerId: number;
   eventId: number;
   ticketCode: string;
-  eventName: string;
-  eventDate: string;
-  eventLocation: string;
+  seatNumber?: string;
   status: string;
   qrCodeUrl?: string;
-  createdAt: string;
+  issuedAt: string;
+  scannedAt?: string;
+  // Optional enriched fields if present
+  eventName?: string;
+  eventDate?: string;
+  eventLocation?: string;
+  createdAt?: string;
 }
 
 @Injectable({
   providedIn: 'root'
 })
 export class TicketService {
-  private apiUrl = `${environment.apiUrl}/tickets`;
+  private readonly apiUrl = `${environment.apiUrl}/tickets`;
 
   constructor(private http: HttpClient) {}
 
   getTicketsByCustomerId(customerId: number): Observable<Ticket[]> {
     return this.http.get<Ticket[]>(`${this.apiUrl}/customer/${customerId}`);
+  }
+
+  getTicketsByBookingId(bookingId: number): Observable<Ticket[]> {
+    return this.http.get<Ticket[]>(`${this.apiUrl}/booking/${bookingId}`);
   }
 
   getTicketByCode(code: string): Observable<Ticket> {
@@ -35,5 +43,13 @@ export class TicketService {
 
   getTicketById(id: number): Observable<Ticket> {
     return this.http.get<Ticket>(`${this.apiUrl}/${id}`);
+  }
+
+  downloadTicketByCode(ticketCode: string): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/download/${ticketCode}`, { responseType: 'blob' });
+  }
+
+  cancelTicket(id: number): Observable<Ticket> {
+    return this.http.put<Ticket>(`${this.apiUrl}/${id}/cancel`, {});
   }
 }

@@ -4,25 +4,31 @@
     <p>{{ filteredBookings.length }} réservation(s)</p>
   </div>
 
+  <div class="alert alert-danger" *ngIf="error">
+    <i class="bi bi-exclamation-triangle me-2"></i>{{ error }}
+    <button class="btn btn-sm btn-outline-danger ms-2" (click)="loadBookings()">Réessayer</button>
+  </div>
+
   <div class="filters-section">
     <div class="search-bar">
       <i class="bi bi-search"></i>
-      <input 
-        type="text" 
-        class="form-control" 
-        placeholder="Rechercher par ID ou nom client..."
+      <input
+        type="text"
+        class="form-control"
+        placeholder="Rechercher par ID réservation, client ou événement..."
         [(ngModel)]="searchQuery"
         (ngModelChange)="onSearchChange()"
       />
     </div>
 
     <div class="status-filter">
-      <label>Statut:</label>
+      <label>Statut :</label>
       <select class="form-select" [(ngModel)]="statusFilter" (ngModelChange)="onStatusChange()">
         <option value="all">Tous</option>
         <option value="confirmed">Confirmées</option>
         <option value="pending">En attente</option>
         <option value="cancelled">Annulées</option>
+        <option value="expired">Expirées</option>
       </select>
     </div>
   </div>
@@ -39,10 +45,11 @@
           <th>ID</th>
           <th>Client</th>
           <th>Événement</th>
-          <th>Nombre de tickets</th>
+          <th>Places</th>
           <th>Montant</th>
-          <th>Date réservation</th>
+          <th>Date</th>
           <th>Statut</th>
+          <th>Action</th>
         </tr>
       </thead>
       <tbody>
@@ -51,25 +58,30 @@
           <td>Client #{{ booking.customerId }}</td>
           <td>Événement #{{ booking.eventId }}</td>
           <td>{{ booking.quantity }} place(s)</td>
-          <td><strong>{{ booking.totalPrice }} MAD</strong></td>
+          <td><strong>{{ formatPrice(booking.totalPrice) }}</strong></td>
           <td>{{ formatDate(booking.createdAt) }}</td>
           <td>
             <span class="badge" [ngClass]="getStatusClass(booking.status)">
               {{ getStatusLabel(booking.status) }}
             </span>
           </td>
+          <td>
+            <button
+              *ngIf="booking.status === 'PENDING_PAYMENT' || booking.status === 'CONFIRMED'"
+              class="btn btn-sm btn-outline-danger"
+              (click)="cancelBooking(booking)"
+              title="Annuler et restituer les places"
+            >
+              <i class="bi bi-x-circle"></i>
+            </button>
+          </td>
         </tr>
       </tbody>
     </table>
-
-    <div class="empty-state" *ngIf="filteredBookings.length === 0">
-      <i class="bi bi-inbox"></i>
-      <p>Aucune réservation trouvée</p>
-    </div>
   </div>
 
-  <div class="empty-state" *ngIf="!loading && filteredBookings.length === 0">
+  <div class="empty-state" *ngIf="!loading && !error && filteredBookings.length === 0">
     <i class="bi bi-inbox"></i>
-    <p>Aucune réservation pour le moment</p>
+    <p>Aucune réservation trouvée</p>
   </div>
 </div>

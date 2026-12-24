@@ -5,6 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { CATEGORIES } from '../../../core/constants/categories';
 import { ApiService } from '../../../core/services/api.service';
+import { environment } from '../../../../environments/environment';
 
 // Validateur personnalisé : date au moins 24h dans le futur
 function futureDateValidator(control: AbstractControl): ValidationErrors | null {
@@ -90,17 +91,15 @@ export class EventFormComponent implements OnInit, OnDestroy {
   }
 
   loadEvent(eventId: number): void {
-    this.apiService.get<any>(`/events/${eventId}`).subscribe({
+    this.apiService.get<any>(`/events/admin/${eventId}`).subscribe({
       next: (event) => {
-        console.log('📥 Événement chargé:', event);
-        
-        // Formater la date pour datetime-local
         let formattedDate = '';
         if (event.startAt) {
-          const date = new Date(event.startAt);
-          formattedDate = date.toISOString().slice(0, 16);
+          const d = new Date(event.startAt);
+          const pad = (n: number) => String(n).padStart(2, '0');
+          formattedDate = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
         }
-        
+
         this.eventForm.patchValue({
           title: event.title,
           description: event.description || '',
@@ -111,7 +110,7 @@ export class EventFormComponent implements OnInit, OnDestroy {
           capacity: event.capacity,
           imageUrl: event.imageUrl || ''
         });
-        
+
         this.previewImage = event.imageUrl || '';
       },
       error: (err) => {
@@ -170,7 +169,7 @@ export class EventFormComponent implements OnInit, OnDestroy {
     const formData = new FormData();
     formData.append('file', this.selectedFile);
 
-    this.http.post<{ imageUrl: string; filename: string }>('http://localhost:8082/api/v1/images/upload', formData)
+    this.http.post<{ imageUrl: string; filename: string }>(`${environment.apiUrl}/images/upload`, formData)
       .subscribe({
         next: (response) => {
           console.log('✅ Image uploadée:', response);

@@ -7,10 +7,11 @@ export interface Payment {
   id: number;
   bookingId: number;
   amount: number;
-  paymentMethod: string;
+  currency: string;
+  method: string;
   status: string;
   transactionId: string;
-  paymentDate: string;
+  createdAt: string;
 }
 
 export interface CreatePaymentRequest {
@@ -24,29 +25,42 @@ export interface CreatePaymentRequest {
   providedIn: 'root'
 })
 export class PaymentService {
-  private apiUrl = 'http://localhost:8084/api/v1/payments';
+  private readonly apiUrl = `${environment.apiUrl}/payments`;
+  private readonly ticketsApiUrl = `${environment.apiUrl}/tickets`;
 
   constructor(private http: HttpClient) {}
 
   createPayment(request: CreatePaymentRequest): Observable<Payment> {
     return this.http.post<Payment>(this.apiUrl, request);
   }
-  
+
   completePayment(paymentId: number): Observable<Payment> {
     return this.http.post<Payment>(`${this.apiUrl}/${paymentId}/complete`, {});
+  }
+
+  simulatePayment(paymentId: number, outcome: 'SUCCESS' | 'FAILED' | 'CANCELLED'): Observable<Payment> {
+    return this.http.post<Payment>(`${this.apiUrl}/${paymentId}/simulate`, { outcome });
+  }
+
+  refundPayment(paymentId: number): Observable<Payment> {
+    return this.http.post<Payment>(`${this.apiUrl}/${paymentId}/refund`, {});
   }
 
   getPaymentById(id: number): Observable<Payment> {
     return this.http.get<Payment>(`${this.apiUrl}/${id}`);
   }
 
-  getPaymentByBookingId(bookingId: number): Observable<Payment> {
-    return this.http.get<Payment>(`${this.apiUrl}/booking/${bookingId}`);
+  getPaymentsByBookingId(bookingId: number): Observable<Payment[]> {
+    return this.http.get<Payment[]>(`${this.apiUrl}/booking/${bookingId}`);
   }
-  
-  downloadTicket(bookingId: number): Observable<Blob> {
-    return this.http.get(`http://localhost:8083/api/v1/tickets/${bookingId}`, {
+
+  downloadTicketByBooking(bookingId: number): Observable<Blob> {
+    return this.http.get(`${this.ticketsApiUrl}/booking/${bookingId}/download`, {
       responseType: 'blob'
     });
+  }
+
+  downloadTicket(bookingId: number): Observable<Blob> {
+    return this.downloadTicketByBooking(bookingId);
   }
 }

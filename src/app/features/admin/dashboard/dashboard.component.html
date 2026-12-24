@@ -108,12 +108,12 @@
             <div class="booking-item" *ngFor="let booking of stats.recentBookings">
               <div class="booking-info">
                 <h4 class="booking-id">#{{ booking.id }}</h4>
-                <p class="booking-customer">{{ booking.customerName || 'Client #' + booking.customerId }}</p>
-                <p class="booking-date">{{ formatDate(booking.bookingDate) }}</p>
+                <p class="booking-customer">{{ booking.customerName || ('Client #' + booking.customerId) }}</p>
+                <p class="booking-date">{{ formatDate(booking.createdAt || booking.bookingDate) }}</p>
               </div>
               <div class="booking-details">
-                <span class="booking-tickets">{{ booking.numberOfTickets }} tickets</span>
-                <span class="booking-amount">{{ formatPrice(booking.totalAmount) }}</span>
+                <span class="booking-tickets">{{ booking.quantity ?? booking.numberOfTickets }} ticket(s)</span>
+                <span class="booking-amount">{{ formatPrice(booking.totalPrice ?? booking.totalAmount) }}</span>
                 <span class="badge" [ngClass]="getBookingStatusClass(booking.status)">
                   {{ booking.status }}
                 </span>

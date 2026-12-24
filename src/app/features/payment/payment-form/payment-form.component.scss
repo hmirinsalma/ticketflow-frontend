@@ -1,4 +1,8 @@
-input[type="text"] {
-  font-family: monospace;
-  font-size: 1.1rem;
+.payment-header {
+  background: var(--tf-gradient);
+}
+
+.summary-box {
+  background: #f8fafc;
+  border: 1px solid var(--tf-border);
 }

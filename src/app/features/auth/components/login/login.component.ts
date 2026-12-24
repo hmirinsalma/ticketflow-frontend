@@ -42,42 +42,27 @@ export class LoginComponent {
 
     this.authService.login(email, password).subscribe({
       next: (response: any) => {
-        console.log('📥 Réponse login reçue:', response);
         this.loading = false;
-        
-        // Vérifier si la réponse indique un échec (mot de passe incorrect, etc.)
-        if (response.success === false) {
-          console.log('❌ Échec login:', response.code);
-          // Afficher le message d'erreur approprié
-          switch (response.code) {
-            case 'ACCOUNT_NOT_FOUND':
-              this.error = 'Aucun compte associé à cette adresse email. Veuillez vous inscrire.';
-              break;
-            case 'INVALID_CREDENTIALS':
-              this.error = 'Mot de passe incorrect.';
-              break;
-            case 'SERVER_ERROR':
-              this.error = 'Erreur serveur. Veuillez réessayer.';
-              break;
-            default:
-              this.error = response.message || 'Erreur de connexion.';
-          }
-          this.cdr.detectChanges();
-          return;
-        }
-        
-        console.log('✅ Login réussi, redirection...');
-        // Connexion réussie - redirection selon le rôle
-        if (response.role === 'ADMIN') {
+        if (response?.role === 'ADMIN') {
           this.router.navigate(['/admin/dashboard']);
         } else {
           this.router.navigate(['/']);
         }
       },
       error: (err) => {
-        console.error('❌ Erreur HTTP login:', err);
         this.loading = false;
-        this.error = 'Impossible de contacter le serveur. Vérifiez que le backend est démarré.';
+        const code = err?.error?.code;
+        if (code === 'ACCOUNT_NOT_FOUND') {
+          this.error = 'Aucun compte associé à cette adresse email. Veuillez vous inscrire.';
+        } else if (code === 'INVALID_CREDENTIALS') {
+          this.error = 'Mot de passe incorrect.';
+        } else if (err?.error?.error) {
+          this.error = err.error.error;
+        } else if (err.status === 401) {
+          this.error = 'Identifiants invalides.';
+        } else {
+          this.error = 'Impossible de contacter le serveur. Vérifiez que le backend et le Gateway sont démarrés.';
+        }
         this.cdr.detectChanges();
       }
     });

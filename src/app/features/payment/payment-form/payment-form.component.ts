@@ -1,16 +1,16 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { PaymentService, CreatePaymentRequest } from '../services/payment.service';
 import { BookingService } from '../../booking/services/booking.service';
 import { Booking } from '../../../core/models/booking.model';
-import { FormValidationService } from '../../../core/services/form-validation.service';
+import { ToastService } from '../../../core/services/toast.service';
 
 @Component({
   selector: 'app-payment-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule],
   templateUrl: './payment-form.component.html',
   styleUrls: ['./payment-form.component.scss']
 })
@@ -20,9 +20,12 @@ export class PaymentFormComponent implements OnInit {
   bookingId!: number;
   loading = false;
   error: string | null = null;
+  info: string | null = null;
+
   paymentMethods = [
-    { value: 'CREDIT_CARD', label: 'Carte bancaire' },
-    { value: 'DEBIT_CARD', label: 'Carte de débit' }
+    { value: 'CREDIT_CARD', label: 'Carte bancaire (simulée)' },
+    { value: 'DEBIT_CARD', label: 'Carte de débit (simulée)' },
+    { value: 'WALLET', label: 'Portefeuille numérique (simulé)' }
   ];
 
   constructor(
@@ -31,27 +34,11 @@ export class PaymentFormComponent implements OnInit {
     private fb: FormBuilder,
     private paymentService: PaymentService,
     private bookingService: BookingService,
+    private toast: ToastService,
     private cdr: ChangeDetectorRef
   ) {
     this.paymentForm = this.fb.group({
-      paymentMethod: ['CREDIT_CARD', Validators.required],
-      cardNumber: ['', [
-        Validators.required, 
-        FormValidationService.cardNumberValidator()
-      ]],
-      cardHolderName: ['', [
-        Validators.required, 
-        Validators.minLength(3),
-        Validators.pattern(/^[a-zA-Z\s]+$/)
-      ]],
-      expiryDate: ['', [
-        Validators.required, 
-        FormValidationService.expiryDateValidator()
-      ]],
-      cvv: ['', [
-        Validators.required, 
-        Validators.pattern(/^\d{3,4}$/)
-      ]]
+      paymentMethod: ['CREDIT_CARD', Validators.required]
     });
   }
 
@@ -61,24 +48,28 @@ export class PaymentFormComponent implements OnInit {
   }
 
   loadBooking(): void {
+    this.loading = true;
     this.bookingService.getBookingById(this.bookingId).subscribe({
-      next: (booking) => { 
-        this.booking = booking; 
+      next: (booking) => {
+        this.booking = booking;
+        this.loading = false;
         this.cdr.detectChanges();
       },
-      error: (err) => { 
-        this.error = 'Réservation introuvable'; 
+      error: (err) => {
+        this.error = 'Réservation introuvable.';
+        this.loading = false;
         console.error(err);
         this.cdr.detectChanges();
       }
     });
   }
 
-  onSubmit(): void {
-    if (this.paymentForm.invalid || !this.booking) return;
+  simulateOutcome(outcome: 'SUCCESS' | 'FAILED' | 'CANCELLED'): void {
+    if (!this.booking) return;
 
     this.loading = true;
     this.error = null;
+    this.info = null;
 
     const request: CreatePaymentRequest = {
       bookingId: this.bookingId,
@@ -89,48 +80,31 @@ export class PaymentFormComponent implements OnInit {
 
     this.paymentService.createPayment(request).subscribe({
       next: (payment) => {
-        console.log('💳 Paiement créé:', payment);
-        // Compléter automatiquement le paiement (simulation)
-        this.paymentService.completePayment(payment.id).subscribe({
-          next: (completedPayment) => {
-            console.log('✅ Paiement complété:', completedPayment);
+        this.paymentService.simulatePayment(payment.id, outcome).subscribe({
+          next: () => {
             this.loading = false;
+            if (outcome === 'SUCCESS') {
+              this.toast.success('Paiement confirmé ! Vos billets sont prêts.');
+              this.router.navigate(['/payment/success', this.bookingId]);
+            } else if (outcome === 'FAILED') {
+              this.error = 'Paiement refusé (scénario simulé). Vous pouvez réessayer.';
+            } else {
+              this.info = 'Paiement annulé (scénario simulé). Votre réservation reste en attente jusqu\'à expiration.';
+            }
             this.cdr.detectChanges();
-            // Rediriger vers la page de confirmation avec téléchargement de ticket
-            this.router.navigate(['/payment/success', this.bookingId]);
           },
           error: (err) => {
-            console.error('❌ Erreur completion paiement:', err);
-            this.error = 'Erreur lors de la finalisation du paiement.';
             this.loading = false;
+            this.error = err?.error?.message || 'Erreur lors de la simulation du paiement.';
             this.cdr.detectChanges();
           }
         });
       },
       error: (err) => {
-        this.error = 'Erreur lors du paiement. Veuillez réessayer.';
         this.loading = false;
+        this.error = err?.error?.message || 'Impossible d\'initier le paiement. Vérifiez que le service de paiement est démarré.';
         this.cdr.detectChanges();
-        console.error(err);
       }
     });
-  }
-
-  formatCardNumber(event: any): void {
-    let value = event.target.value.replace(/\s/g, '');
-    if (value.length > 16) value = value.slice(0, 16);
-    this.paymentForm.patchValue({ cardNumber: value });
-  }
-
-  formatExpiryDate(event: any): void {
-    let value = event.target.value.replace(/\D/g, '');
-    if (value.length >= 2) value = value.slice(0, 2) + '/' + value.slice(2, 4);
-    this.paymentForm.patchValue({ expiryDate: value });
-  }
-
-  getErrorMessage(fieldName: string): string {
-    const control = this.paymentForm.get(fieldName);
-    if (!control) return '';
-    return FormValidationService.getErrorMessage(control, fieldName);
   }
 }

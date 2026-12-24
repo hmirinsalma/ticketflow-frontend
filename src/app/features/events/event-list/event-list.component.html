@@ -128,10 +128,10 @@
                 [ngClass]="{
                   'bg-primary': event.category === 'MUSIC' || event.category === 'Concert',
                   'bg-danger': event.category === 'SPORT' || event.category === 'Sport',
-                  'bg-success': event.category === 'Festival',
-                  'bg-warning text-dark': event.category === 'Théâtre',
-                  'bg-info': event.category === 'Conférence',
-                  'bg-secondary': true
+                  'bg-success': event.category === 'FESTIVAL' || event.category === 'Festival',
+                  'bg-warning text-dark': event.category === 'THEATRE' || event.category === 'Théâtre',
+                  'bg-info text-dark': event.category === 'CONFERENCE' || event.category === 'Conférence',
+                  'bg-secondary': event.category === 'CINEMA' || event.category === 'OTHER' || !event.category
                 }">
             {{ event.category }}
           </span>

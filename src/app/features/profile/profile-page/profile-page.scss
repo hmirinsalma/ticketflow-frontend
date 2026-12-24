@@ -1,0 +1,24 @@
+.profile-page {
+  min-height: 70vh;
+}
+
+.avatar-circle {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: var(--tf-gradient);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.9rem;
+  font-weight: 700;
+  box-shadow: 0 10px 24px rgba(79, 70, 229, 0.25);
+}
+
+.role-badge {
+  background: rgba(79, 70, 229, 0.12);
+  color: var(--tf-primary);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}

@@ -1,11 +1,97 @@
-/* Global styles */
-@import 'styles-responsive';
+@use 'styles-responsive';
+
+:root {
+  --tf-primary: #4f46e5;
+  --tf-primary-dark: #4338ca;
+  --tf-accent: #0ea5e9;
+  --tf-success: #10b981;
+  --tf-warning: #f59e0b;
+  --tf-danger: #ef4444;
+  --tf-bg: #f4f6fb;
+  --tf-surface: #ffffff;
+  --tf-border: #e2e8f0;
+  --tf-text: #0f172a;
+  --tf-muted: #64748b;
+  --tf-gradient: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%);
+  --tf-radius: 16px;
+  --tf-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  --tf-shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.14);
+}
 
 * {
   box-sizing: border-box;
 }
 
-body {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+html, body {
+  margin: 0;
+  background-color: var(--tf-bg);
+  color: var(--tf-text);
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tf-card {
+  background: var(--tf-surface);
+  border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius);
+  box-shadow: var(--tf-shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-primary {
+  background: var(--tf-primary);
+  border-color: var(--tf-primary);
+  border-radius: 10px;
+  font-weight: 600;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background: var(--tf-primary-dark);
+    border-color: var(--tf-primary-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(79, 70, 229, 0.28);
+  }
+}
+
+.btn-outline-primary {
+  color: var(--tf-primary);
+  border-color: var(--tf-primary);
+  border-radius: 10px;
+  font-weight: 600;
+
+  &:hover:not(:disabled) {
+    background: var(--tf-primary);
+    border-color: var(--tf-primary);
+  }
+}
+
+.form-control, .form-select {
+  border-radius: 10px;
+  border-color: var(--tf-border);
+
+  &:focus {
+    border-color: var(--tf-primary);
+    box-shadow: 0 0 0 0.2rem rgba(79, 70, 229, 0.15);
+  }
+}
+
+.navbar.bg-gradient {
+  background: var(--tf-gradient) !important;
+  box-shadow: 0 6px 24px rgba(79, 70, 229, 0.2);
+}
+
+.navbar.admin-navbar {
+  background: linear-gradient(135deg, #0f172a 0%, #312e81 100%) !important;
+}
+
+.event-card {
+  border-radius: var(--tf-radius);
+  overflow: hidden;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+
+  &:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--tf-shadow-lg) !important;
+  }
 }

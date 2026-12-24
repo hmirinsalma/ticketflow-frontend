@@ -144,18 +144,29 @@ export class EventListComponent implements OnInit {
 
   get sortedEvents(): Event[] {
     let copy = [...this.events];
-    
-    // Filtre simple par catégorie
+
     if (this.selectedCategory) {
-      copy = copy.filter(e => (e.category || '').toUpperCase() === this.selectedCategory!.toUpperCase());
+      const catMap: Record<string, string> = {
+        CONCERT: 'MUSIC',
+        SPORT: 'SPORT',
+        THÉÂTRE: 'THEATRE',
+        CONFÉRENCE: 'CONFERENCE',
+        FESTIVAL: 'FESTIVAL',
+        CINÉMA: 'CINEMA',
+        AUTRE: 'OTHER'
+      };
+      const normalized = catMap[this.selectedCategory.toUpperCase()] || this.selectedCategory.toUpperCase();
+      copy = copy.filter(e => {
+        const ec = (e.category || '').toUpperCase();
+        return ec === normalized || (catMap[ec] || ec) === normalized;
+      });
     }
-    
-    // Tri simple
+
     if (this.sortBy === 'price_asc') copy.sort((a, b) => a.price - b.price);
     if (this.sortBy === 'price_desc') copy.sort((a, b) => b.price - a.price);
     if (this.sortBy === 'date_asc') copy.sort((a, b) => new Date(a.date || a.startAt || '').getTime() - new Date(b.date || b.startAt || '').getTime());
     if (this.sortBy === 'date_desc') copy.sort((a, b) => new Date(b.date || b.startAt || '').getTime() - new Date(a.date || a.startAt || '').getTime());
-    
+
     return copy;
   }
 

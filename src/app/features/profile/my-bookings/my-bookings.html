@@ -1,38 +1,60 @@
 <div class="my-bookings-container">
   <div class="page-header">
-    <h1>Mes Réservations</h1>
-    <p class="subtitle">Gérez toutes vos réservations d'événements</p>
+    <h1><i class="bi bi-bookmark-check me-2"></i>Mes Réservations</h1>
+    <p class="subtitle">Suivez, payez ou annulez vos réservations TicketFlow</p>
   </div>
 
-  <!-- Loading State -->
-  <app-loading-spinner *ngIf="loading"></app-loading-spinner>
+  <app-loading-spinner *ngIf="loading" message="Chargement de vos réservations..."></app-loading-spinner>
 
-  <!-- Error State -->
   <div *ngIf="error && !loading" class="error-message">
-    <i class="fas fa-exclamation-circle"></i>
+    <i class="bi bi-exclamation-circle"></i>
     <p>{{ error }}</p>
     <button class="btn-retry" (click)="loadBookings()">Réessayer</button>
   </div>
 
-  <!-- Empty State -->
   <div *ngIf="!loading && !error && bookings.length === 0" class="empty-state">
-    <i class="fas fa-calendar-times"></i>
+    <i class="bi bi-calendar-x"></i>
     <h3>Aucune réservation</h3>
-    <p>Vous n'avez pas encore de réservations</p>
+    <p>Vous n'avez pas encore réservé de billets.</p>
     <a routerLink="/events" class="btn-primary">Découvrir les événements</a>
   </div>
 
-  <!-- Bookings Table -->
   <div *ngIf="!loading && !error && bookings.length > 0" class="bookings-table-container">
+    <div class="summary-card mb-4">
+      <div class="summary-stats">
+        <div class="stat-item">
+          <i class="bi bi-ticket-perforated"></i>
+          <div>
+            <span class="stat-value">{{ bookings.length }}</span>
+            <span class="stat-label">Réservation(s)</span>
+          </div>
+        </div>
+        <div class="stat-item">
+          <i class="bi bi-check-circle"></i>
+          <div>
+            <span class="stat-value">{{ getConfirmedBookingsCount() }}</span>
+            <span class="stat-label">Confirmée(s)</span>
+          </div>
+        </div>
+        <div class="stat-item">
+          <i class="bi bi-clock-history"></i>
+          <div>
+            <span class="stat-value">{{ getPendingBookingsCount() }}</span>
+            <span class="stat-label">En attente</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="table-responsive">
       <table class="bookings-table">
         <thead>
           <tr>
             <th>ID</th>
             <th>Événement</th>
-            <th>Date de réservation</th>
-            <th>Nombre de tickets</th>
-            <th>Prix total</th>
+            <th>Date</th>
+            <th>Places</th>
+            <th>Total</th>
             <th>Statut</th>
             <th>Actions</th>
           </tr>
@@ -41,61 +63,32 @@
           <tr *ngFor="let booking of bookings" class="booking-row">
             <td class="booking-id">#{{ booking.id }}</td>
             <td class="event-name">
-              <strong>{{ booking.eventName || 'Événement' }}</strong>
+              <strong>{{ booking.eventName || ('Événement #' + booking.eventId) }}</strong>
             </td>
-            <td class="booking-date">
-              {{ formatDate(booking.createdAt) }}
-            </td>
+            <td class="booking-date">{{ formatDate(booking.createdAt) }}</td>
             <td class="ticket-count">
-              <span class="badge badge-info">{{ booking.quantity }} ticket(s)</span>
+              <span class="badge bg-light text-dark border">{{ booking.quantity }} place(s)</span>
             </td>
-            <td class="total-price">
-              <strong>{{ booking.totalPrice }} DH</strong>
-            </td>
+            <td class="total-price"><strong>{{ booking.totalPrice }} MAD</strong></td>
             <td class="status">
               <span class="badge" [ngClass]="getStatusClass(booking.status)">
                 {{ getStatusLabel(booking.status) }}
               </span>
             </td>
-            <td class="actions">
-              <button class="btn-view" title="Voir détails">
-                <i class="fas fa-eye"></i>
+            <td class="actions d-flex gap-2">
+              <button *ngIf="isPending(booking.status)" class="btn btn-sm btn-primary" (click)="payBooking(booking)" title="Payer">
+                <i class="bi bi-credit-card me-1"></i>Payer
               </button>
-              <button class="btn-download" title="Télécharger">
-                <i class="fas fa-download"></i>
+              <button *ngIf="booking.status === 'CONFIRMED'" class="btn btn-sm btn-outline-primary" (click)="downloadTicket(booking)" [disabled]="actionId === booking.id" title="Télécharger le billet">
+                <i class="bi bi-download me-1"></i>Billet
+              </button>
+              <button *ngIf="isPending(booking.status) || booking.status === 'CONFIRMED'" class="btn btn-sm btn-outline-danger" (click)="cancelBooking(booking)" [disabled]="actionId === booking.id" title="Annuler">
+                <i class="bi bi-x-circle"></i>
               </button>
             </td>
           </tr>
         </tbody>
       </table>
-    </div>
-
-    <!-- Summary Card -->
-    <div class="summary-card">
-      <h3>Résumé</h3>
-      <div class="summary-stats">
-        <div class="stat-item">
-          <i class="fas fa-ticket-alt"></i>
-          <div>
-            <span class="stat-value">{{ bookings.length }}</span>
-            <span class="stat-label">Réservation(s)</span>
-          </div>
-        </div>
-        <div class="stat-item">
-          <i class="fas fa-check-circle"></i>
-          <div>
-            <span class="stat-value">{{ getConfirmedBookingsCount() }}</span>
-            <span class="stat-label">Confirmée(s)</span>
-          </div>
-        </div>
-        <div class="stat-item">
-          <i class="fas fa-clock"></i>
-          <div>
-            <span class="stat-value">{{ getPendingBookingsCount() }}</span>
-            <span class="stat-label">En attente</span>
-          </div>
-        </div>
-      </div>
     </div>
   </div>
 </div>

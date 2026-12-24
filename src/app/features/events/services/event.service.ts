@@ -33,102 +33,41 @@ export class EventService {
   constructor(private http: HttpClient, private cache: CacheService) {}
 
   getEvents(page = 0, size = 12, filter?: EventFilter): Observable<PageResponse<Event>> {
-    // CACHE DÉSACTIVÉ pour toujours avoir les dernières données
-    // const cacheKey = `events_${page}_${size}_${JSON.stringify(filter)}`;
-    // const cached = this.cache.get<PageResponse<Event>>(cacheKey);
-    // if (cached) {
-    //   console.log('✅ Cache hit:', cacheKey);
-    //   return of(cached);
-    // }
+    let params = new HttpParams()
+      .set('page', String(page))
+      .set('size', String(size));
 
-    let params = new HttpParams();
+    if (filter?.category?.trim()) {
+      const categoryMap: Record<string, string> = {
+        concert: 'MUSIC',
+        sport: 'SPORT',
+        'théâtre': 'THEATRE',
+        theatre: 'THEATRE',
+        'conférence': 'CONFERENCE',
+        conference: 'CONFERENCE',
+        festival: 'FESTIVAL',
+        'cinéma': 'CINEMA',
+        cinema: 'CINEMA',
+        autre: 'OTHER'
+      };
+      const backendCat = categoryMap[filter.category.toLowerCase()] || filter.category.toUpperCase();
+      params = params.set('category', backendCat);
+    }
+    if (filter?.location?.trim()) params = params.set('city', filter.location.trim());
+    if (filter?.minPrice != null) params = params.set('minPrice', String(filter.minPrice));
+    if (filter?.maxPrice != null) params = params.set('maxPrice', String(filter.maxPrice));
+    if (filter?.startDate?.trim()) params = params.set('startDate', `${filter.startDate}T00:00:00`);
+    if (filter?.endDate?.trim()) params = params.set('endDate', `${filter.endDate}T23:59:59`);
 
-    return this.http.get<EventBackendResponse[]>(this.apiUrl, { params }).pipe(
+    return this.http.get<PageResponse<EventBackendResponse>>(`${this.apiUrl}/paged`, { params }).pipe(
       timeout(10000),
-      map(backendEvents => {
-        if (!Array.isArray(backendEvents)) {
-          backendEvents = [];
-        }
-        
-        let adaptedEvents = EventAdapter.adaptList(backendEvents);
-        
-        const hasActiveFilter = filter && (
-          (filter.category != null && filter.category.trim() !== '') ||
-          (filter.location != null && filter.location.trim() !== '') ||
-          (filter.minPrice != null) ||
-          (filter.maxPrice != null) ||
-          (filter.startDate != null && filter.startDate.trim() !== '') ||
-          (filter.endDate != null && filter.endDate.trim() !== '')
-        );
-        
-        if (hasActiveFilter) {
-          adaptedEvents = adaptedEvents.filter(event => {
-            let matches = true;
-            
-            if (filter.category && filter.category.trim() !== '') {
-              // Mapper les catégories françaises vers les IDs backend
-              const categoryMap: { [key: string]: string } = {
-                'concert': 'MUSIC',
-                'sport': 'SPORT',
-                'théâtre': 'THEATRE',
-                'conférence': 'CONFERENCE',
-                'festival': 'FESTIVAL',
-                'autre': 'OTHER'
-              };
-              
-              const filterCategoryLower = filter.category.toLowerCase();
-              const backendCategory = categoryMap[filterCategoryLower] || filter.category.toUpperCase();
-              const eventCategory = (event.category || '').toUpperCase();
-              const categoryMatch = eventCategory === backendCategory;
-              
-              matches = matches && categoryMatch;
-            }
-            
-            if (filter.location && filter.location.trim() !== '') {
-              const eventLocation = (event.location || '').toLowerCase();
-              const filterLocation = filter.location.toLowerCase().trim();
-              const locationMatch = eventLocation.includes(filterLocation);
-              matches = matches && locationMatch;
-            }
-            
-            if (filter.minPrice !== null && filter.minPrice !== undefined) {
-              matches = matches && event.price >= Number(filter.minPrice);
-            }
-            
-            if (filter.maxPrice !== null && filter.maxPrice !== undefined) {
-              matches = matches && event.price <= Number(filter.maxPrice);
-            }
-            
-            if (filter.startDate && filter.startDate.trim() !== '') {
-              const eventDate = new Date(event.date || event.startAt || '');
-              const filterDate = new Date(filter.startDate);
-              matches = matches && eventDate >= filterDate;
-            }
-            
-            if (filter.endDate && filter.endDate.trim() !== '') {
-              const eventDate = new Date(event.date || event.startAt || '');
-              const filterDate = new Date(filter.endDate);
-              matches = matches && eventDate <= filterDate;
-            }
-            
-            return matches;
-          });
-        }
-        
-        const start = page * size;
-        const end = start + size;
-        const paginatedEvents = adaptedEvents.slice(start, end);
-        
-        return {
-          content: paginatedEvents,
-          totalElements: adaptedEvents.length,
-          totalPages: Math.ceil(adaptedEvents.length / size),
-          size: size,
-          number: page
-        };
-      })
-      // CACHE DÉSACTIVÉ
-      // tap(result => this.cache.set(cacheKey, result))
+      map(res => ({
+        content: EventAdapter.adaptList(res.content || []),
+        totalElements: res.totalElements ?? 0,
+        totalPages: res.totalPages ?? 0,
+        size: res.size ?? size,
+        number: res.number ?? page
+      }))
     );
   }
 

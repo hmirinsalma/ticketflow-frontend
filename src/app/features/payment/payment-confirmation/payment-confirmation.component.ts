@@ -43,9 +43,9 @@ export class PaymentConfirmationComponent implements OnInit {
         this.loading = false;
         this.cdr.detectChanges();
         
-        // Générer les tickets automatiquement si paiement réussi
-        if (payment.status === 'COMPLETED' || payment.status === 'PENDING') {
-          this.generateTickets(payment.bookingId);
+        // Les tickets sont émis côté serveur par payment-service uniquement après confirmation
+        if (payment.status === 'COMPLETED') {
+          this.loadTickets(payment.bookingId);
         }
       },
       error: (err) => { 
@@ -57,33 +57,16 @@ export class PaymentConfirmationComponent implements OnInit {
     });
   }
 
-  generateTickets(bookingId: number): void {
+  loadTickets(bookingId: number): void {
     this.generatingTickets = true;
-    
-    // Charger la réservation pour avoir les détails
-    this.bookingService.getBookingById(bookingId).subscribe({
-      next: (booking) => {
-        // Générer les tickets
-        this.ticketGeneratorService.generateTicketsForBooking(
-          booking.id,
-          booking.eventId,
-          booking.customerId,
-          booking.quantity
-        ).subscribe({
-          next: (tickets) => {
-            this.tickets = tickets;
-            this.generatingTickets = false;
-            this.cdr.detectChanges();
-          },
-          error: (err) => {
-            console.error('Erreur génération tickets:', err);
-            this.generatingTickets = false;
-            this.cdr.detectChanges();
-          }
-        });
+    this.ticketGeneratorService.getTicketsByBookingId(bookingId).subscribe({
+      next: (tickets) => {
+        this.tickets = tickets || [];
+        this.generatingTickets = false;
+        this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('Erreur chargement booking:', err);
+        console.error('Erreur chargement tickets:', err);
         this.generatingTickets = false;
         this.cdr.detectChanges();
       }

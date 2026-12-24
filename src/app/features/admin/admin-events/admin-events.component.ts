@@ -226,25 +226,15 @@ export class AdminEventsComponent implements OnInit {
       return;
     }
     
-    // Appeler l'API pour mettre à jour le statut
-    this.apiService.put(`/events/${event.id}`, {
-      title: event.title,
-      description: event.description,
-      category: event.category,
-      city: event.location,
-      startAt: event.date,
-      price: event.price,
-      capacity: event.capacity,
-      imageUrl: event.imageUrl,
-      published: newStatus
-    }).subscribe({
+    // Appeler l'API PATCH /publish pour mettre à jour le statut
+    this.apiService.patch<any>(`/events/${event.id}/publish`, { published: newStatus }).subscribe({
       next: () => {
         event.published = newStatus;
-        console.log(`✅ Événement ${event.id} ${action} avec succès`);
+        this.applyFilters();
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error(`❌ Erreur lors de ${action}:`, err);
+        console.error(`Erreur lors de ${action}:`, err);
         alert(`Erreur: Impossible de ${action} l'événement`);
       }
     });

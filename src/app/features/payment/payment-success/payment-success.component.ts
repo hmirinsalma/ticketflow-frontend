@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { PaymentService } from '../services/payment.service';
@@ -120,7 +120,8 @@ export class PaymentSuccessComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private paymentService: PaymentService,
-    private bookingService: BookingService
+    private bookingService: BookingService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -132,34 +133,33 @@ export class PaymentSuccessComponent implements OnInit {
     this.bookingService.getBookingById(this.bookingId).subscribe({
       next: (booking) => {
         this.booking = booking;
-        console.log('✅ Réservation chargée:', booking);
+        this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('❌ Erreur chargement réservation:', err);
+        console.error('Erreur chargement réservation:', err);
       }
     });
   }
 
   downloadTicket(): void {
     this.downloading = true;
-    
-    this.paymentService.downloadTicket(this.bookingId).subscribe({
+
+    this.paymentService.downloadTicketByBooking(this.bookingId).subscribe({
       next: (blob) => {
-        // Créer un lien de téléchargement
         const url = window.URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = `ticket-${this.bookingId}.html`;
+        link.download = `ticket-booking-${this.bookingId}.html`;
         link.click();
         window.URL.revokeObjectURL(url);
-        
         this.downloading = false;
-        console.log('✅ Ticket téléchargé');
+        this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('❌ Erreur téléchargement ticket:', err);
-        alert('Erreur lors du téléchargement du billet');
+        console.error('Erreur téléchargement ticket:', err);
+        alert('Billet en cours de génération ou introuvable. Retrouvez-le dans "Mes Billets".');
         this.downloading = false;
+        this.cdr.detectChanges();
       }
     });
   }

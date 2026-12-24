@@ -64,17 +64,11 @@ export class TicketGeneratorService {
     return this.http.get<Ticket[]>(`${this.apiUrl}/booking/${bookingId}`);
   }
 
-  /**
-   * Télécharger un ticket en PDF (simulation)
-   */
-  downloadTicket(ticketId: number): void {
-    window.open(`${this.apiUrl}/${ticketId}/download`, '_blank');
+  downloadTicket(ticketCodeOrId: string | number): void {
+    window.open(`${this.apiUrl}/download/${ticketCodeOrId}`, '_blank');
   }
 
-  /**
-   * Télécharger tous les tickets d'une réservation (simulation)
-   */
   downloadAllTickets(bookingId: number): void {
-    window.open(`${this.apiUrl}/booking/${bookingId}/download-all`, '_blank');
+    window.open(`${this.apiUrl}/booking/${bookingId}/download`, '_blank');
   }
 }

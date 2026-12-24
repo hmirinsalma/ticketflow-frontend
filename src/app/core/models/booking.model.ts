@@ -7,16 +7,18 @@ export interface Booking {
   totalPrice: number;
   status: BookingStatus;
   createdAt: string;
+  expiresAt?: string;
 }
 
 export enum BookingStatus {
-  PENDING = 'PENDING',
-  CONFIRMED = 'CONFIRMED',
-  CANCELLED = 'CANCELLED',
-  EXPIRED = 'EXPIRED'
+  PENDING_PAYMENT = 'PENDING_PAYMENT',  // En attente de paiement
+  CONFIRMED = 'CONFIRMED',              // Réservation confirmée
+  CANCELLED = 'CANCELLED',              // Annulée
+  EXPIRED = 'EXPIRED'                   // Expirée (délai paiement dépassé)
 }
 
 export interface BookingRequest {
   eventId: number;
   quantity: number;
+  idempotencyKey?: string;
 }

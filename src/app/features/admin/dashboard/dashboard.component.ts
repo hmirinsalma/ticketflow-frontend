@@ -35,6 +35,7 @@ export class DashboardComponent implements OnInit {
 
   loading = true;
   error = '';
+  lastUpdated = new Date();
 
   constructor(
     private apiService: ApiService,
@@ -42,82 +43,67 @@ export class DashboardComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    console.log('🚀 Dashboard ngOnInit appelé');
     this.loadDashboardData();
   }
 
   loadDashboardData(): void {
-    console.log('📊 Début chargement dashboard...');
     this.loading = true;
-    this.cdr.detectChanges(); // Force la détection
-    
+    this.error = '';
+
     let loadedCount = 0;
     const totalRequests = 3;
-    
+
     const checkAllLoaded = () => {
       loadedCount++;
-      console.log(`✓ Requête ${loadedCount}/${totalRequests} terminée`);
       if (loadedCount >= totalRequests) {
-        console.log('✅ TOUTES LES REQUÊTES TERMINÉES - Loading = false');
+        this.lastUpdated = new Date();
         this.loading = false;
-        this.cdr.detectChanges(); // Force la détection du changement
-        console.log('🔄 Change detection forcée - loading:', this.loading);
+        this.cdr.detectChanges();
       }
     };
-    
-    // Charger les événements
-    console.log('📡 Appel API /events...');
-    this.apiService.get<any[]>('/events').subscribe({
+
+    this.apiService.get<any[]>('/events/all').subscribe({
       next: (events) => {
-        console.log(`✅ Events reçus: ${events.length} événements`);
-        this.stats.totalEvents = events.length;
-        this.stats.publishedEvents = events.filter(e => e.published).length;
-        this.stats.draftEvents = events.filter(e => !e.published).length;
-        
-        // Top 5 événements populaires
-        this.stats.popularEvents = events
+        const list = Array.isArray(events) ? events : [];
+        this.stats.totalEvents = list.length;
+        this.stats.publishedEvents = list.filter(e => e.published).length;
+        this.stats.draftEvents = list.filter(e => !e.published).length;
+        this.stats.popularEvents = [...list]
           .sort((a, b) => (b.capacity - b.availableSeats) - (a.capacity - a.availableSeats))
           .slice(0, 5);
-        
         checkAllLoaded();
       },
       error: (err) => {
-        console.error('❌ Erreur chargement événements:', err);
+        console.error('Erreur chargement événements:', err);
         checkAllLoaded();
       }
     });
 
-    // Charger les clients
-    console.log('📡 Appel API /customers...');
     this.apiService.get<any[]>('/customers').subscribe({
       next: (customers) => {
-        console.log(`✅ Customers reçus: ${customers.length} clients`);
-        this.stats.totalCustomers = customers.length;
+        this.stats.totalCustomers = Array.isArray(customers) ? customers.length : 0;
         checkAllLoaded();
       },
       error: (err) => {
-        console.error('❌ Erreur chargement clients:', err);
+        console.error('Erreur chargement clients:', err);
         checkAllLoaded();
       }
     });
 
-    // Charger les réservations
-    console.log('📡 Appel API /bookings...');
     this.apiService.get<any[]>('/bookings').subscribe({
       next: (bookings) => {
-        console.log(`✅ Bookings reçus: ${bookings.length} réservations`);
-        this.stats.totalBookings = bookings.length;
-        this.stats.totalRevenue = bookings.reduce((sum, b) => sum + (b.totalAmount || 0), 0);
-        
-        // 5 dernières réservations
-        this.stats.recentBookings = bookings
-          .sort((a, b) => new Date(b.bookingDate).getTime() - new Date(a.bookingDate).getTime())
+        const list = Array.isArray(bookings) ? bookings : [];
+        this.stats.totalBookings = list.length;
+        this.stats.totalRevenue = list
+          .filter(b => b.status === 'CONFIRMED')
+          .reduce((sum, b) => sum + (Number(b.totalPrice ?? b.totalAmount) || 0), 0);
+        this.stats.recentBookings = [...list]
+          .sort((a, b) => new Date(b.createdAt || b.bookingDate || 0).getTime() - new Date(a.createdAt || a.bookingDate || 0).getTime())
           .slice(0, 5);
-        
         checkAllLoaded();
       },
       error: (err) => {
-        console.error('❌ Erreur chargement réservations:', err);
+        console.error('Erreur chargement réservations:', err);
         this.stats.recentBookings = [];
         checkAllLoaded();
       }
@@ -125,10 +111,11 @@ export class DashboardComponent implements OnInit {
   }
 
   formatPrice(price: number): string {
-    return `${price.toFixed(2)} DH`;
+    return `${(Number(price) || 0).toFixed(2)} MAD`;
   }
 
   formatDate(date: string): string {
+    if (!date) return '-';
     return new Date(date).toLocaleDateString('fr-FR', {
       year: 'numeric',
       month: 'short',
@@ -139,15 +126,18 @@ export class DashboardComponent implements OnInit {
   }
 
   getBookingStatusClass(status: string): string {
-    const statusMap: any = {
-      'CONFIRMED': 'badge-success',
-      'PENDING': 'badge-warning',
-      'CANCELLED': 'badge-danger'
+    const statusMap: Record<string, string> = {
+      CONFIRMED: 'badge-success',
+      PENDING_PAYMENT: 'badge-warning',
+      PENDING: 'badge-warning',
+      CANCELLED: 'badge-danger',
+      EXPIRED: 'badge-secondary'
     };
     return statusMap[status] || 'badge-secondary';
   }
 
   calculateOccupancyRate(event: any): number {
+    if (!event?.capacity) return 0;
     return Math.round(((event.capacity - event.availableSeats) / event.capacity) * 100);
   }
 }
