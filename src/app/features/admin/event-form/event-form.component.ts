@@ -173,11 +173,20 @@ export class EventFormComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (response) => {
           console.log('✅ Image uploadée:', response);
-          this.eventForm.patchValue({ imageUrl: response.imageUrl });
-          this.previewImage = response.imageUrl;
+          
+          // Transformer l'URL absolue en URL relative pour que le proxy fonctionne
+          let imageUrl = response.imageUrl;
+          if (imageUrl.startsWith('http://localhost:8080')) {
+            imageUrl = imageUrl.replace('http://localhost:8080', '');
+          }
+          
+          console.log('📝 Mise à jour du formulaire avec imageUrl:', imageUrl);
+          this.eventForm.patchValue({ imageUrl: imageUrl });
+          this.previewImage = imageUrl;
           this.uploading = false;
           this.uploadSuccess = true;
           this.selectedFile = null;
+          console.log('✅ État mis à jour - uploading:', this.uploading, 'uploadSuccess:', this.uploadSuccess);
           
           // Réinitialiser l'input file
           if (this.fileInput) {
